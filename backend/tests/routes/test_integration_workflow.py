@@ -1,5 +1,6 @@
 
 import json
+from datetime import UTC, datetime
 
 import pytest
 from app.main import app
@@ -7,7 +8,7 @@ from app.repositories.order_repository import OrderRepository
 from app.routes.login import get_login_service
 from app.routes.orders import get_order_service
 from app.services.login_service import LoginService
-from app.services.order_service import OrderService
+from app.services.order_service import OrderService, RestaurantAvailability
 from fastapi import status
 
 
@@ -78,6 +79,34 @@ def clear_user_cart_before_test(user_repository):
 
 class TestIntegrationCustomerWorkflow:
     """Full integration tests demonstrating the complete customer workflow."""
+
+    def test_saved_utc_hours_control_checkout(self, client, auth_headers, monkeypatch):
+        hours = {"Monday": [{"open": "22:00", "close": "02:00"}]}
+        response = client.put("/restaurants/update/1", json={"hours_of_operation": hours})
+        assert response.status_code == 200
+        assert client.get("/restaurants/1").json()["hours_of_operation"] == hours
+        response = client.post(
+            "/users/1/cart/items",
+            json={"item_id": 1, "quantity": 1, "restaurant_id": 1},
+            headers=auth_headers,
+        )
+        assert response.status_code == 200
+
+        current = [datetime(2026, 11, 30, 21, 59, tzinfo=UTC)]
+        is_open = RestaurantAvailability.is_open
+        monkeypatch.setattr(
+            RestaurantAvailability, "is_open",
+            classmethod(lambda cls, restaurant, now=None: is_open(restaurant, now=current[0])),
+        )
+        response = client.post("/users/1/orders/checkout", headers=auth_headers)
+        assert response.status_code == 400
+        assert "closed" in response.json()["detail"]
+        assert len(client.get("/users/1/cart", headers=auth_headers).json()["items"]) == 1
+
+        current[0] = datetime(2026, 12, 1, 1, tzinfo=UTC)
+        response = client.post("/users/1/orders/checkout", headers=auth_headers)
+        assert response.status_code == 201
+        assert client.get("/users/1/cart", headers=auth_headers).json()["items"] == []
 
     def test_complete_workflow_register_browse_add_checkout_order(
         self, client, user_repository, restaurant_repository, cart_service
