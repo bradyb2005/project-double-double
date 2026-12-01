@@ -1,8 +1,13 @@
+from datetime import datetime
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
-from app.services.order_service import OrderService
+from app.services.order_service import (
+    OrderPricer,
+    OrderService,
+    RestaurantAvailability,
+)
 
 
 @pytest.fixture
@@ -212,6 +217,41 @@ class TestCustomerErrors:
         with pytest.raises(ValueError, match="is not active"):
             service.checkout(1)
 
+    def test_checkout_rejects_non_customer(self, service):
+        service.user_repository.get_user_by_id.return_value["role"] = "restaurant"
+
+        with pytest.raises(ValueError, match="is not a customer"):
+            service.checkout(1)
+
+
+class TestRestaurantErrors:
+    def test_checkout_inactive_restaurant(self, service):
+        restaurant = service.restaurant_repository.get_restaurant_by_id.return_value
+        restaurant["is_active"] = False
+
+        with pytest.raises(ValueError, match="is not active"):
+            service.checkout(1)
+
+    def test_checkout_rejects_restaurant_outside_hours(self, service):
+        restaurant = service.restaurant_repository.get_restaurant_by_id.return_value
+        restaurant["hours_of_operation"] = {
+            "Monday": {"open": "09:00", "close": "17:00"}
+        }
+
+        monday_evening = datetime(2026, 11, 30, 20, 0)
+        with pytest.raises(ValueError, match="currently closed"):
+            service.checkout(1, now=monday_evening)
+
+    def test_checkout_accepts_restaurant_during_hours(self, service):
+        restaurant = service.restaurant_repository.get_restaurant_by_id.return_value
+        restaurant["hours_of_operation"] = {
+            "Monday": {"open": "09:00", "close": "17:00"}
+        }
+
+        monday_afternoon = datetime(2026, 11, 30, 12, 0)
+        order = service.checkout(1, now=monday_afternoon)
+        assert order["id"] == 1
+
 class TestMenuItemErrors:
     def test_checkout_menu_item_not_found(self, service):
         restaurant = service.restaurant_repository.get_restaurant_by_id.return_value
@@ -232,6 +272,38 @@ class TestMenuItemErrors:
 
         with pytest.raises(ValueError, match="currently unavailable"):
             service.checkout(1)
+
+    def test_checkout_inactive_menu_item(self, service):
+        restaurant = service.restaurant_repository.get_restaurant_by_id.return_value
+        restaurant["menu"][0]["active"] = False
+
+        with pytest.raises(ValueError, match="is not active"):
+            service.checkout(1)
+
+
+class TestCheckoutComponents:
+    def test_availability_supports_weekday_hours(self):
+        restaurant = {
+            "hours_of_operation": {
+                "Monday": {"open": "09:00", "close": "17:00"}
+            }
+        }
+
+        assert RestaurantAvailability.is_open(
+            restaurant,
+            now=datetime(2026, 11, 30, 12, 0),
+        )
+        assert not RestaurantAvailability.is_open(
+            restaurant,
+            now=datetime(2026, 11, 30, 18, 0),
+        )
+
+    def test_pricer_rejects_zero_price(self):
+        cart_item = SimpleNamespace(quantity=1)
+        menu_item = {"id": 1, "name": "Free Item", "price": 0}
+
+        with pytest.raises(ValueError, match="Invalid price"):
+            OrderPricer().calculate([(cart_item, menu_item)])
 
 
 class TestPersistence:
