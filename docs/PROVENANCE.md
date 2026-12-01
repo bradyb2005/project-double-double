@@ -1003,3 +1003,28 @@
 - **Influence:** Generated 5 integrated test methods following existing route test patterns. Tests verify: complete workflow from registration to order creation, deactivated customer rejection, unavailable item rejection at checkout, price revalidation during checkout, and single-restaurant constraint enforcement.
 - **Validation:** Test file created with 320 lines demonstrating all major business rules and workflow steps. Tests follow naming conventions and assertion patterns consistent with existing test suite.
 - **PR:** #85
+
+---
+
+## Milestone 3
+
+### Entry: Order validation and checkout refactor
+
+- **Date:** Monday, November 30, 2026
+- **Student(s):** @bradyb2005
+- **Artifacts:** `backend/app/schemas/restaurant.py`, `backend/app/services/order_service.py`, `backend/tests/services/test_order_service.py`
+- **Label:**
+  - [x] AI-GENERATED 🤖
+  - [ ] AI-ASSISTED 🤝
+  - [x] AI-REVISED ✍️
+  - [ ] NO-AI ❌
+- **AI Tool Used:**
+  - [ ] Gemini <img src="https://shorturl.at/aT3Bx" width="16" align="top 60%"/>
+  - [ ] ChatGPT <img src="https://shorturl.at/BmeCK" width="16" align="top 60%"/>
+  - [ ] Claude <img src="https://shorturl.at/pAFE7" width="16" align="top 60%"/>
+  - [x] Copilot <img src="https://shorturl.at/P9VwD" width="16" align="top 60%"/>
+  - [ ] Other: ____
+- **Purpose:** Draft issue #88's order validation changes and refactor checkout to separate responsibilities.
+- **Influence:** Copilot added restaurant activity and operating-hours fields, customer and restaurant checks, menu item activity validation, and tests. It then separated availability, validation, and pricing into components and refactored checkout to coordinate them. Current menu prices were already recalculated at checkout.
+- **Validation:** Ran `cd backend && ../.venv/bin/python -m pytest -q`; 256 tests passed. This verifies the existing tests, not every operating-hours edge case.
+- **PR:** Not yet assigned.
