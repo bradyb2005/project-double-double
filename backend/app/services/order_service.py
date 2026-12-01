@@ -5,6 +5,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from app.repositories.order_repository import OrderRepository
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.repositories.user_repository import UserRepository
+from app.schemas.order import CustomerDetails, OrderCreate
 from app.services.cart_service import CartService
 
 CENT = Decimal("0.01")
@@ -59,58 +60,52 @@ class RestaurantAvailability:
             hours = None
         if hours is None:
             return True
+        if not isinstance(hours, dict):
+            raise TypeError("Invalid restaurant operating hours.")
 
-        current = now or datetime.now().astimezone()
-        weekday = current.strftime("%A").lower()
-        day_hours = (
-            hours.get(weekday)
-            or hours.get(weekday.title())
-            or hours.get(weekday[:3])
-            or hours.get(weekday[:3].title())
-        )
-        if day_hours is None:
-            return False
-        if isinstance(day_hours, bool):
-            return day_hours
-
-        if isinstance(day_hours, str):
-            parts = day_hours.replace(" ", "").split("-", 1)
-            if len(parts) != 2:
-                return False
-            opening_text, closing_text = parts
-        elif isinstance(day_hours, dict):
-            opening_text = day_hours.get(
-                "open",
-                day_hours.get(
-                    "opens",
-                    day_hours.get(
-                        "opening",
-                        day_hours.get("opening_time", day_hours.get("open_time", day_hours.get("start"))),
-                    ),
-                ),
-            )
-            closing_text = day_hours.get(
-                "close",
-                day_hours.get(
-                    "closes",
-                    day_hours.get(
-                        "closing",
-                        day_hours.get("closing_time", day_hours.get("close_time", day_hours.get("end"))),
-                    ),
-                ),
-            )
-        else:
-            return False
-
-        opening = cls.parse_clock(opening_text)
-        closing = cls.parse_clock(closing_text)
-        if opening is None or closing is None:
-            return False
-
+        current = now or datetime.now(UTC)
+        if current.tzinfo is None:
+            current = current.replace(tzinfo=UTC)
+        current = current.astimezone(UTC)
+        days = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
         current_minutes = current.hour * 60 + current.minute
-        if closing >= opening:
-            return opening <= current_minutes < closing
-        return current_minutes >= opening or current_minutes < closing
+
+        def intervals(day):
+            name = days[day]
+            day_hours = next(
+                (hours[key] for key in (name, name.title(), name[:3], name[:3].title()) if key in hours),
+                None,
+            )
+            if day_hours is True:
+                return [(0, 1440)]
+            if not day_hours:
+                return []
+            entries = day_hours if isinstance(day_hours, list) else [day_hours]
+            result = []
+            for entry in entries:
+                if isinstance(entry, str):
+                    parts = entry.replace(" ", "").split("-", 1)
+                    if len(parts) != 2:
+                        raise ValueError("Invalid restaurant operating hours.")
+                    opening_text, closing_text = parts
+                elif isinstance(entry, dict):
+                    opening_text = next((entry[k] for k in ("open", "opens", "opening", "opening_time", "open_time", "start") if k in entry), None)
+                    closing_text = next((entry[k] for k in ("close", "closes", "closing", "closing_time", "close_time", "end") if k in entry), None)
+                else:
+                    raise TypeError("Invalid restaurant operating hours.")
+                opening = cls.parse_clock(opening_text)
+                closing = cls.parse_clock(closing_text)
+                if opening is None or closing is None:
+                    raise ValueError("Invalid restaurant operating hours.")
+                if closing < opening or (closing == opening and isinstance(day_hours, list)):
+                    closing += 1440
+                result.append((opening, closing))
+            return result
+
+        today = current.weekday()
+        return any(start <= current_minutes < end for start, end in intervals(today)) or any(
+            start <= current_minutes + 1440 < end for start, end in intervals((today - 1) % 7)
+        )
 
 
 class OrderValidator:
@@ -273,29 +268,29 @@ class OrderService:
         restaurant_id = validated["restaurant_id"]
         totals = self.pricer.calculate(validated["items"])
 
-        customer_details = {
-            "firstname": user.get("firstname"),
-            "lastname": user.get("lastname"),
-            "email": user.get("email"),
-            "phone": user.get("phone"),
-            "address": user.get("address")
-        }
+        customer_details = CustomerDetails(
+            firstname=user["firstname"],
+            lastname=user["lastname"],
+            email=user["email"],
+            phone=user.get("phone"),
+            address=user.get("address"),
+        )
 
-        order = {
-            "customer_id": user_id,
-            "customer_details": customer_details,
-            "restaurant_id": restaurant_id,
-            "items": totals["items"],
-            "subtotal": totals["subtotal"],
-            "gst": totals["gst"],
-            "pst": totals["pst"],
-            "service_charge": totals["service_charge"],
-            "total_price": totals["total_price"],
-            "status": "pending",
-            "created_at": datetime.now(UTC).isoformat()
-        }
+        order = OrderCreate(
+            customer_id=user_id,
+            customer_details=customer_details,
+            restaurant_id=restaurant_id,
+            items=totals["items"],
+            subtotal=totals["subtotal"],
+            gst=totals["gst"],
+            pst=totals["pst"],
+            service_charge=totals["service_charge"],
+            total_price=totals["total_price"],
+            status="pending",
+            created_at=datetime.now(UTC),
+        )
 
-        created_order = self.order_repository.create_order(order)
+        created_order = self.order_repository.create_order(order.model_dump(mode="json"))
         if created_order:
             self.cart_service.clear_cart(user_id)
 

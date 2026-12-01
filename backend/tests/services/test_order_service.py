@@ -1,8 +1,9 @@
-from datetime import datetime
+from datetime import UTC, datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
+from pydantic import ValidationError
 from app.services.order_service import (
     OrderPricer,
     OrderService,
@@ -155,6 +156,13 @@ class TestCheckout:
         assert order["customer_details"]["email"] == "brady@example.com"
         assert order["customer_details"]["address"]["city"] == "Kelowna"
 
+    def test_checkout_without_phone(self, service, user):
+        del user["phone"]
+
+        order = service.checkout(1)
+
+        assert order["customer_details"]["phone"] is None
+
 
     def test_checkout_sets_pending_status(self, service):
         order = service.checkout(1)
@@ -282,6 +290,40 @@ class TestMenuItemErrors:
 
 
 class TestCheckoutComponents:
+    @pytest.mark.parametrize(
+        ("when", "expected"),
+        [
+            (datetime(2026, 11, 30, 1, tzinfo=UTC), False),
+            (datetime(2026, 11, 30, 22, tzinfo=UTC), True),
+            (datetime(2026, 12, 1, 1, 59, tzinfo=UTC), True),
+            (datetime(2026, 12, 1, 2, tzinfo=UTC), False),
+            (datetime(2026, 12, 1, 9, tzinfo=UTC), True),
+        ],
+    )
+    def test_utc_schedule_intervals_across_midnight(self, when, expected):
+        restaurant = {"hours_of_operation": {
+            "Monday": [{"open": "22:00", "close": "02:00"}],
+            "Tuesday": [{"open": "09:00", "close": "12:00"}],
+        }}
+        assert RestaurantAvailability.is_open(restaurant, now=when) is expected
+
+    def test_utc_conversion_and_multiple_intervals(self):
+        restaurant = {"hours_of_operation": {
+            "Monday": [
+                {"open": "01:00", "close": "02:00"},
+                {"open": "09:00", "close": "10:00"},
+            ],
+        }}
+        local_time = datetime(2026, 11, 29, 17, 30, tzinfo=timezone(-timedelta(hours=8)))
+        assert RestaurantAvailability.is_open(restaurant, now=local_time)
+        assert RestaurantAvailability.is_open(restaurant, now=datetime(2026, 11, 30, 9, 30, tzinfo=UTC))
+        assert not RestaurantAvailability.is_open(restaurant, now=datetime(2026, 11, 30, 4, tzinfo=UTC))
+
+    def test_full_day_interval_carries_into_next_week(self):
+        restaurant = {"hours_of_operation": {"Sunday": [{"open": "12:00", "close": "12:00"}]}}
+        assert RestaurantAvailability.is_open(restaurant, now=datetime(2026, 11, 30, 11, 59, tzinfo=UTC))
+        assert not RestaurantAvailability.is_open(restaurant, now=datetime(2026, 11, 30, 12, tzinfo=UTC))
+
     def test_availability_supports_weekday_hours(self):
         restaurant = {
             "hours_of_operation": {
@@ -307,6 +349,16 @@ class TestCheckoutComponents:
 
 
 class TestPersistence:
+    def test_invalid_order_is_not_saved_or_cleared(self, service):
+        restaurant = service.restaurant_repository.get_restaurant_by_id.return_value
+        restaurant["menu"][0]["name"] = None
+
+        with pytest.raises(ValidationError, match="items.0.name"):
+            service.checkout(1)
+
+        service.order_repository.create_order.assert_not_called()
+        service.cart_service.clear_cart.assert_not_called()
+
     def test_checkout_persists_order(self, service):
         service.checkout(1)
 
