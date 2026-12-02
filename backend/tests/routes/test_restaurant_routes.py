@@ -16,6 +16,34 @@ class TestGetRestaurants:
         assert isinstance(response.json(), list)
 
 class TestCreateRestaurant:
+    def test_create_and_update_utc_hours(self, client, valid_restaurant_payload):
+        hours = {"Monday": [{"open": "17:00", "close": "01:00"}, {"open": "03:00", "close": "04:00"}]}
+        response = client.post("/restaurants", json={**valid_restaurant_payload, "hours_of_operation": hours})
+        assert response.status_code == 201
+        restaurant_id = response.json()["id"]
+        assert response.json()["hours_of_operation"] == hours
+        updated = {"Sunday": [{"open": "23:00", "close": "02:00"}]}
+        response = client.put(f"/restaurants/update/{restaurant_id}", json={"hours_of_operation": updated})
+        assert response.status_code == 200
+        assert response.json()["hours_of_operation"] == updated
+        assert client.get(f"/restaurants/{restaurant_id}").json()["hours_of_operation"] == updated
+
+    def test_reject_invalid_utc_interval(self, client, valid_restaurant_payload):
+        response = client.post("/restaurants", json={
+            **valid_restaurant_payload,
+            "hours_of_operation": {"Monday": [{"open": "25:00", "close": "01:00"}]},
+        })
+        assert response.status_code == 422
+
+    @pytest.mark.parametrize("hours", [
+        {"Funday": [{"open": "09:00", "close": "17:00"}]},
+        {"Monday": {"open": "bad", "close": "17:00"}},
+        {"Monday": {"open": "09:00"}},
+    ])
+    def test_reject_invalid_schedule(self, client, valid_restaurant_payload, hours):
+        response = client.post("/restaurants", json={**valid_restaurant_payload, "hours_of_operation": hours})
+        assert response.status_code == 422
+
     def test_create_restaurant_success(self, client, valid_restaurant_payload):
         response = client.post("/restaurants", json=valid_restaurant_payload)
         assert response.status_code == 201

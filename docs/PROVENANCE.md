@@ -1003,3 +1003,70 @@
 - **Influence:** Generated 5 integrated test methods following existing route test patterns. Tests verify: complete workflow from registration to order creation, deactivated customer rejection, unavailable item rejection at checkout, price revalidation during checkout, and single-restaurant constraint enforcement.
 - **Validation:** Test file created with 320 lines demonstrating all major business rules and workflow steps. Tests follow naming conventions and assertion patterns consistent with existing test suite.
 - **PR:** #85
+
+---
+
+## Milestone 3
+
+### Entry: Order validation and checkout refactor
+
+- **Date:** Monday, November 30, 2026
+- **Student(s):** @bradyb2005
+- **Artifacts:** `backend/app/schemas/restaurant.py`, `backend/app/services/order_service.py`, `backend/tests/services/test_order_service.py`
+- **Label:**
+  - [x] AI-GENERATED 🤖
+  - [ ] AI-ASSISTED 🤝
+  - [x] AI-REVISED ✍️
+  - [ ] NO-AI ❌
+- **AI Tool Used:**
+  - [ ] Gemini <img src="https://shorturl.at/aT3Bx" width="16" align="top 60%"/>
+  - [ ] ChatGPT <img src="https://shorturl.at/BmeCK" width="16" align="top 60%"/>
+  - [ ] Claude <img src="https://shorturl.at/pAFE7" width="16" align="top 60%"/>
+  - [x] Copilot <img src="https://shorturl.at/P9VwD" width="16" align="top 60%"/>
+  - [ ] Other: ____
+- **Purpose:** Draft issue #88's order validation changes and refactor checkout to separate responsibilities.
+- **Influence:** Copilot added restaurant activity and operating-hours fields, customer and restaurant checks, menu item activity validation, and tests. It then separated availability, validation, and pricing into components and refactored checkout to coordinate them. Current menu prices were already recalculated at checkout.
+- **Validation:** Ran `cd backend && ../.venv/bin/python -m pytest -q`; 256 tests passed. This verifies the existing tests, not every operating-hours edge case.
+- **PR:** Not yet assigned.
+
+### Entry: Fixed UTC restaurant hours
+
+- **Date:** Monday, November 30, 2026
+- **Student(s):** @bradyb2005
+- **Artifacts:** `backend/app/schemas/restaurant.py`, `backend/app/services/order_service.py`, `backend/tests/routes/test_integration_workflow.py`, `backend/tests/routes/test_restaurant_routes.py`, `backend/tests/services/test_order_service.py`, `README.md`
+- **Label:**
+  - [x] AI-GENERATED 🤖
+  - [ ] AI-ASSISTED 🤝
+  - [x] AI-REVISED ✍️
+  - [ ] NO-AI ❌
+- **AI Tool Used:**
+  - [ ] Gemini <img src="https://shorturl.at/aT3Bx" width="16" align="top 60%"/>
+  - [ ] ChatGPT <img src="https://shorturl.at/BmeCK" width="16" align="top 60%"/>
+  - [ ] Claude <img src="https://shorturl.at/pAFE7" width="16" align="top 60%"/>
+  - [x] Copilot <img src="https://shorturl.at/P9VwD" width="16" align="top 60%"/>
+  - [ ] Other: ____
+- **Purpose:** Store weekly restaurant hours in fixed UTC and validate them at checkout.
+- **Influence:** Copilot added UTC schedule validation, overnight handling, documentation, and tests. It also drafted frontend controls and conversion, which were removed to keep issue #88 backend-only. The fixed UTC choice means local times shift when daylight saving changes.
+- **Validation:** `cd backend && ../.venv/bin/python -m pytest -q` passed 269 tests.
+- **PR:** Not yet assigned.
+
+### Entry: Validate orders before persistence
+
+- **Date:** Monday, November 30, 2026
+- **Student(s):** @bradyb2005
+- **Artifacts:** `backend/app/schemas/order.py`, `backend/app/services/order_service.py`, `backend/tests/services/test_order_service.py`, `README.md`
+- **Label:**
+  - [x] AI-GENERATED 🤖
+  - [ ] AI-ASSISTED 🤝
+  - [x] AI-REVISED ✍️
+  - [ ] NO-AI ❌
+- **AI Tool Used:**
+  - [ ] Gemini <img src="https://shorturl.at/aT3Bx" width="16" align="top 60%"/>
+  - [ ] ChatGPT <img src="https://shorturl.at/BmeCK" width="16" align="top 60%"/>
+  - [ ] Claude <img src="https://shorturl.at/pAFE7" width="16" align="top 60%"/>
+  - [x] Copilot <img src="https://shorturl.at/P9VwD" width="16" align="top 60%"/>
+  - [ ] Other: ____
+- **Purpose:** Validate the order structure before saving or clearing the cart.
+- **Influence:** Copilot added an `OrderCreate` schema shared with the existing response schema, used it during checkout, and added a test for invalid order data.
+- **Validation:** `cd backend && ../.venv/bin/python -m pytest tests/services/test_order_service.py tests/routes/test_order_routes.py tests/routes/test_integration_workflow.py tests/repositories/test_order_repository.py -q` passed 69 tests.
+- **PR:** Not yet assigned.

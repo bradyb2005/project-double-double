@@ -1,7 +1,15 @@
 from datetime import datetime
 
+from app.schemas.user import Address
 from pydantic import BaseModel, Field
 
+
+class CustomerDetails(BaseModel):
+    firstname: str
+    lastname: str
+    email: str
+    phone: str | None = None
+    address: Address | None = None
 
 class OrderItem(BaseModel):
     item_id: int
@@ -9,10 +17,9 @@ class OrderItem(BaseModel):
     price: float = Field(..., gt=0, description = "Price must be greater than 0")
     quantity: int = Field(..., gt=0, description = "Quantity must be greater than 0")
 
-class Order(BaseModel):
-    id: int
+class OrderCreate(BaseModel):
     customer_id: int
-    customer_details: dict
+    customer_details: CustomerDetails
     restaurant_id: int
     items: list[OrderItem]
     subtotal: float = Field(..., ge=0, description="Sum of item prices × quantities")
@@ -22,3 +29,6 @@ class Order(BaseModel):
     total_price: float = Field(..., gt=0, description="Subtotal plus GST, PST and service charge")
     status: str = "pending"
     created_at: datetime
+
+class Order(OrderCreate):
+    id: int
