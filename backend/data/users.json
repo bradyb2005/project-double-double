@@ -52,6 +52,7 @@
   {
     "id": 3,
     "role": "restaurant",
+    "restaurant_id": 1,
     "firstname": "Restaurant",
     "lastname": "Test",
     "email": "restaurant.test@example.com",
