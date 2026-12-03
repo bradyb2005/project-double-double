@@ -5,9 +5,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from app.repositories.order_repository import OrderRepository
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.repositories.user_repository import UserRepository
-from app.schemas.order import CustomerDetails, OrderCreate
+from app.schemas.order import CustomerDetails, OrderCreate, OrderStatus
 from app.services.cart_service import CartService
-from app.schemas.order import OrderStatus
 
 CENT = Decimal("0.01")
 
