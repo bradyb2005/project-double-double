@@ -25,7 +25,8 @@
 .duo.photo-natural img { filter: none; }
 .duo.restaurant-logo img { object-fit: contain; }
 .duo.restaurant-logo img[src="/logos/halfmoon.png"], .credits__thumbnail[src="/logos/halfmoon.png"] { background: var(--ink); }
-.duo.restaurant-logo--large { aspect-ratio: 1; min-height: 220px; width: auto; max-width: 220px; }
+.duo.restaurant-logo--large { aspect-ratio: 1; width: 100%; height: 100%; }
+.duo.restaurant-logo--large img { width: 100%; height: 100%; object-fit: cover; }
 .duo.photo-natural::before, .duo.photo-natural::after { display: none; }
 .work .photo-natural img[src^="/food/steves-"] { object-fit: contain; }
 .hero--compact { min-height: 0; }
