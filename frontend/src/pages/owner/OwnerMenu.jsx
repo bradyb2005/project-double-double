@@ -17,6 +17,9 @@ function MenuManager({ restaurant }) {
     return [...map]
   }, [menu.data])
 
+  const hasMultipleItems = menu.data && menu.data.length > 1
+  const hasMultipleCategories = groups.length > 1
+
   return (
     <section className="section mode-paper">
       <title>Menu | Double Double</title>
@@ -26,6 +29,12 @@ function MenuManager({ restaurant }) {
           <h1 className="h2">Your menu</h1>
           <div className="btn-row">
             <Link className="btn" to={`/owner/restaurants/${restaurant.id}/menu/new`}>Add menu item</Link>
+            {hasMultipleItems && (
+              <Link className="btn btn--ghost" to="/owner/menu/reorder">Reorder menu</Link>
+            )}
+            {hasMultipleCategories && (
+              <Link className="btn btn--ghost" to="/owner/menu/reorder-categories">Reorder categories</Link>
+            )}
           </div>
         </div>
         {menu.loading && <Loading>Fetching the menu.</Loading>}

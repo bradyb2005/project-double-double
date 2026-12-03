@@ -11,6 +11,8 @@ import OrderTracker from './pages/customer/OrderTracker'
 import OrderConfirmation from './pages/customer/OrderConfirmation'
 import Dashboard from './pages/owner/Dashboard'
 import OwnerMenu from './pages/owner/OwnerMenu'
+import ReorderMenu from './pages/owner/ReorderMenu'
+import ReorderCategories from './pages/owner/ReorderCategories'
 import AddRestaurant from './pages/owner/AddRestaurant'
 import EditRestaurant from './pages/owner/EditRestaurant'
 import AddMenuItem from './pages/owner/AddMenuItem'
@@ -38,6 +40,8 @@ export default function App() {
         <Route path="owner" element={<Dashboard />} />
         <Route path="owner/account" element={<Account />} />
         <Route path="owner/menu" element={<OwnerMenu />} />
+        <Route path="owner/menu/reorder" element={<ReorderMenu />} />
+        <Route path="owner/menu/reorder-categories" element={<ReorderCategories />} />
         <Route path="owner/restaurants/new" element={<AddRestaurant />} />
         <Route path="owner/restaurant/edit" element={<EditRestaurant />} />
         <Route path="owner/restaurants/:id/menu/new" element={<AddMenuItem />} />

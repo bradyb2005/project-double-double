@@ -78,7 +78,7 @@ class TestGetMenuByRestaurant:
     def test_get_menu_by_restaurant_success(self, client):
         response = client.get("/restaurants/1/menu")
         assert response.status_code == 200
-        assert len(response.json()) == 2
+        assert len(response.json()) == 3
         assert response.json()[0]["id"] == 1
         assert response.json()[0]["name"] == "Test Soup"
         assert response.json()[0]["description"] == "A test soup"

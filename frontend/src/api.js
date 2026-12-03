@@ -121,3 +121,6 @@ export const formatPrice = (n) => money.format(n)
 // The backend default of 0 means nobody has rated the restaurant. rating is a number (older data used strings).
 export const hasRating = (r) => r != null && r !== '' && Number(r) > 0
 export const formatRating = (r) => (hasRating(r) ? `${Number(r).toFixed(1)} of 5` : 'Not rated yet')
+export const reorderMenu = (id, itemIds) =>
+  request(`/restaurants/${id}/menu/reorder`, { method: 'PUT', body: JSON.stringify({ item_ids: itemIds }) })
+

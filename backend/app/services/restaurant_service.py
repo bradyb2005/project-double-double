@@ -84,7 +84,22 @@ class RestaurantService:
         restaurant = self.repository.get_restaurant_by_id(restaurant_id)
         if restaurant is None:
             raise ValueError("Restaurant not found")
-        return restaurant.get("menu", [])
+        menu = restaurant.get("menu", [])
+        # Flatten the menu structure if it's grouped by category
+        if (
+            menu
+            and isinstance(menu, list)
+            and len(menu) > 0
+            and isinstance(menu[0], dict)
+            and "category" in menu[0]
+            and "items" in menu[0]
+        ):
+            # New format: grouped by category
+            flattened = []
+            for group in menu:
+                flattened.extend(group.get("items", []))
+            return flattened
+        return menu
 
     def create_menu_item(self, restaurant_id: int, item: ItemCreate):
         restaurant = self.repository.get_restaurant_by_id(restaurant_id)
@@ -97,8 +112,20 @@ class RestaurantService:
 
         menu = restaurant.get("menu", [])
 
-        new_id = max((menu_item.get("id", 0) for menu_item in menu),default=0) + 1
-
+        # Calculate max ID from menu (handles both grouped and flat structures)
+        max_id = 0
+        if menu:
+            if isinstance(menu[0], dict) and "category" in menu[0] and "items" in menu[0]:
+                # Grouped structure
+                for group in menu:
+                    for menu_item in group.get("items", []):
+                        max_id = max(max_id, menu_item.get("id", 0))
+            else:
+                # Flat structure
+                for menu_item in menu:
+                    max_id = max(max_id, menu_item.get("id", 0))
+        
+        new_id = max_id + 1
         item_dict = {"id": new_id, **item_dict}
 
         return self.repository.add_menu_item(restaurant_id, item_dict)
@@ -191,10 +218,73 @@ class RestaurantService:
         item_dict = item.model_dump(exclude_unset=True)
         item_dict["id"] = item_id
 
-        for menu_item in restaurant.get("menu", []):
-            if menu_item["id"] == item_id:
-                menu_item.update(item_dict)
-                self.repository.save_restaurants(restaurants)
-                return item_dict
+        menu = restaurant.get("menu", [])
+        
+        # Check if menu is grouped by category
+        is_grouped = menu and isinstance(menu[0], dict) and "category" in menu[0] and "items" in menu[0]
+        
+        if is_grouped:
+            # Search in grouped structure
+            for group in menu:
+                for menu_item in group.get("items", []):
+                    if menu_item["id"] == item_id:
+                        menu_item.update(item_dict)
+                        self.repository.save_restaurants(restaurants)
+                        return item_dict
+        else:
+            # Search in flat structure
+            for menu_item in menu:
+                if menu_item["id"] == item_id:
+                    menu_item.update(item_dict)
+                    self.repository.save_restaurants(restaurants)
+                    return item_dict
 
         raise ValueError("Menu item not found")
+    
+    def reorder_menu(self, restaurant_id: int, item_ids: list[int]):
+        """Reorder menu items for a restaurant."""
+        restaurants = self.repository.get_all_restaurants()
+        restaurant = next((r for r in restaurants if r["id"] == restaurant_id), None)
+        if restaurant is None:
+            raise ValueError("Restaurant not found")
+
+        menu = restaurant.get("menu", [])
+        
+        # Flatten if grouped by category to work with IDs
+        all_items = []
+        is_grouped = menu and isinstance(menu[0], dict) and "category" in menu[0] and "items" in menu[0]
+        if is_grouped:
+            for group in menu:
+                all_items.extend(group.get("items", []))
+        else:
+            all_items = menu
+        
+        # Verify all item IDs exist
+        existing_ids = {item["id"] for item in all_items}
+        provided_ids = set(item_ids)
+        
+        if provided_ids != existing_ids:
+            raise ValueError("Invalid item IDs provided")
+        
+        # Create a mapping of ID to item
+        item_map = {item["id"]: item for item in all_items}
+        
+        # Reorder items based on provided IDs
+        reordered_items = [item_map[item_id] for item_id in item_ids]
+        
+        # If menu was grouped, reorganize by category
+        if is_grouped:
+            categories_map = {}
+            for item in reordered_items:
+                category = item.get("category", "Other")
+                if category not in categories_map:
+                    categories_map[category] = []
+                categories_map[category].append(item)
+            
+            # Rebuild grouped structure
+            restaurant["menu"] = [{"category": cat, "items": items} for cat, items in categories_map.items()]
+        else:
+            restaurant["menu"] = reordered_items
+        
+        self.repository.save_restaurants(restaurants)
+        return reordered_items

@@ -1,6 +1,12 @@
 from app.core.dependencies import require_restaurant_creator, require_restaurant_owner
 from app.schemas.error import ErrorResponse, HealthStatus
-from app.schemas.menu_item import ItemCreate, ItemRead, ItemUpdate, ItemUpdated
+from app.schemas.menu_item import (
+    ItemCreate,
+    ItemRead,
+    ItemUpdate,
+    ItemUpdated,
+    MenuReorder,
+)
 from app.schemas.restaurant import (
     RestaurantCreate,
     RestaurantFilter,
@@ -209,3 +215,29 @@ def get_restaurant_details(
         return service.fetch_restaurant_details(id)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+@router.put(
+    "/restaurants/{restaurant_id}/menu/reorder",
+    tags=["Menu"],
+    summary="Reorder menu items",
+    description=(
+        "Reorders the menu items of a restaurant based on the provided list of item IDs. "
+        "All existing menu items must be included in the list."
+    ),
+    response_model=list[ItemRead],
+    responses={
+        400: {"model": ErrorResponse, "description": "Restaurant not found or invalid item IDs"},
+        401: {"description": "Authentication required"},
+        403: {"description": "Restaurant ownership required"},
+    },
+)
+def reorder_menu_items(
+    reorder: MenuReorder,
+    restaurant_id: int = RestaurantId,
+    current_user=restaurant_owner_dependency,
+    service: RestaurantService = service_dependency,
+):
+    try:
+        return service.reorder_menu(restaurant_id, reorder.item_ids)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
