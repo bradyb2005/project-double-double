@@ -76,6 +76,7 @@ class User(UserBase):
     created_at: datetime
     last_updated: datetime
     password_hash: str
+    restaurant_id: int | None = None
 
 class UserResponse(UserBase):
     """Schema for returning user information in API responses.
@@ -83,6 +84,7 @@ class UserResponse(UserBase):
     id: int
     created_at: datetime
     last_updated: datetime
+    restaurant_id: int | None = None
 
 class LoginRequest(BaseModel):
     """Schema for login requests."""

@@ -132,3 +132,47 @@ class TestUserDeactivate:
         response = client.put("/users/99999/deactivate", headers=auth_headers)
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
+
+class TestRestaurantAccountLink:
+    def test_user_details_include_linked_restaurant(
+        self,
+        client,
+        auth_headers,
+        user_repository,
+    ):
+        user_repository.update_user(1, {"role": "restaurant", "restaurant_id": 1})
+
+        response = client.get("/users/1", headers=auth_headers)
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["restaurant_id"] == 1
+
+    def test_customer_has_no_linked_restaurant(self, client, auth_headers):
+        response = client.get("/users/1", headers=auth_headers)
+
+        assert response.json()["restaurant_id"] is None
+
+    def test_create_user_ignores_restaurant_id(self, client, valid_user_payload):
+        valid_user_payload["role"] = "restaurant"
+        valid_user_payload["restaurant_id"] = 1
+
+        response = client.post("/users", json=valid_user_payload)
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.json()["restaurant_id"] is None
+
+    def test_update_user_cannot_set_restaurant_id(
+        self,
+        client,
+        auth_headers,
+        user_repository,
+    ):
+        response = client.put(
+            "/users/1",
+            json={"restaurant_id": 1},
+            headers=auth_headers,
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["restaurant_id"] is None
+        assert "restaurant_id" not in user_repository.get_user_by_id(1)
