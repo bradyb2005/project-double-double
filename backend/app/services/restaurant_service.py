@@ -78,7 +78,7 @@ class RestaurantService:
         restaurant = self.repository.get_restaurant_by_id(id)
         if restaurant is None:
             raise ValueError("Restaurant not found")
-        return restaurant
+        return self._flatten_menu(restaurant)
 
     def fetch_restaurant_menu(self, restaurant_id: int):
         restaurant = self.repository.get_restaurant_by_id(restaurant_id)
@@ -166,6 +166,28 @@ class RestaurantService:
                 return updated_restaurant
         #if not found by id
         raise ValueError(f"Restaurant of ID {restaurant_id} not found")
+
+    def _flatten_menu(self, restaurant: dict) -> dict:
+        """Flatten menu items from grouped-by-category format to flat list"""
+        menu = restaurant.get("menu", [])
+        # Check if menu is grouped by category
+        if (
+            menu
+            and isinstance(menu, list)
+            and len(menu) > 0
+            and isinstance(menu[0], dict)
+            and "category" in menu[0]
+            and "items" in menu[0]
+        ):
+            # Flatten grouped structure
+            flattened = []
+            for group in menu:
+                flattened.extend(group.get("items", []))
+            restaurant_copy = restaurant.copy()
+            restaurant_copy["menu"] = flattened
+            return restaurant_copy
+        return restaurant
+
     def search_and_filter_restaurants(self, filter: RestaurantFilter) -> list[dict]:
         restaurants = self.repository.get_all_restaurants()
         results = restaurants
@@ -205,7 +227,8 @@ class RestaurantService:
                 if r.get("rating", 0) >= filter.rating
             ]
 
-        return results
+        # Flatten menu items in each restaurant for API response
+        return [self._flatten_menu(r) for r in results]
 
     def update_menu_item(self, restaurant_id: int, item_id: int, item: ItemUpdate):
         self.validate_menu_item_data(item)
