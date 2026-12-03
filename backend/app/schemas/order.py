@@ -1,9 +1,8 @@
 from datetime import datetime
+from enum import Enum
 
 from app.schemas.user import Address
 from pydantic import BaseModel, Field
-
-from enum import Enum
 
 
 class OrderStatus(str, Enum):
