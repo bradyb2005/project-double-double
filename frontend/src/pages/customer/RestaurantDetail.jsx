@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getMenu, formatRating, getRestaurant } from '../../api'
+import { getMenu, getRestaurant } from '../../api'
 import { restaurantPhoto } from '../../foodImages'
 import { addItem, cartCount, cartRestaurantId, emptyCart, refreshCart, useServerCart } from '../../cartStore'
 import { useFetch } from '../../useFetch'
 import MenuItemRow from '../../components/MenuItemRow'
+import StarRating from '../../components/StarRating'
 import { Empty, ErrorState, Loading } from '../../components/States'
 import NotFound from '../NotFound'
 
@@ -72,7 +73,7 @@ export default function RestaurantDetail() {
                 <dl className="restaurant-summary__details">
                   <div><dt className="micro">Address</dt><dd>{r.address}, {r.location.city}, {r.location.province} {r.postalcode}</dd></div>
                   <div><dt className="micro">Phone</dt><dd className="num">{r.phone ?? 'Not listed'}</dd></div>
-                  <div><dt className="micro">Rating</dt><dd className="num">{formatRating(r.rating)}</dd></div>
+                  <div><dt className="micro">Rating</dt><dd><StarRating rating={r.rating} size={18} showText={true} /></dd></div>
                 </dl>
               </div>
               {photo && (

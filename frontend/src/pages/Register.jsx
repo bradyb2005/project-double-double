@@ -63,7 +63,7 @@ export default function Register() {
   }
 
   return (
-    <section className="section mode-paper">
+    <section className="section mode-field">
       <title>Register | Double Double</title>
       <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
         <div className="stack" style={{ '--stack': 'var(--s-4)' }}>

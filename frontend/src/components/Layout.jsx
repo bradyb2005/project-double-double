@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ROLES, roleOf } from '../roles'
 import {
   SESSION_EXPIRED_EVENT, clearAccessToken, expireAccessToken, getAccessToken, getAuthenticatedUserId, getUser,
 } from '../api'
 import { cartCount, refreshCart, useServerCart } from '../cartStore'
+import { Loading } from './States'
 
 export default function Layout() {
   const [open, setOpen] = useState(false)
@@ -14,9 +15,6 @@ export default function Layout() {
   const sessionDialog = useRef(null)
   const { pathname, state } = useLocation()
   const navigate = useNavigate()
-  const role = pathname.replace(/\/+$/, '') === '/credits'
-    ? (state?.creditsRole === 'owner' ? 'owner' : 'customer')
-    : roleOf(pathname)
   const { cart } = useServerCart()
   const count = cartCount(cart)
   const token = getAccessToken()
@@ -54,6 +52,25 @@ export default function Layout() {
   const user = profile?.token === token ? profile.user : null
   const userError = signedIn && !userId ? 'Unable to load account name.' : profile?.token === token ? profile.error : ''
   const accountName = user?.id === userId ? `${user.firstname} ${user.lastname}`.trim() : ''
+  const isRestaurantOwner = Boolean(signedIn && user?.role === 'restaurant')
+  const isOwnerRoute = pathname === '/owner' || pathname.startsWith('/owner/')
+  const ownerAllowed = user?.role === 'restaurant' || user?.role === 'admin'
+  const role = isRestaurantOwner
+    ? 'owner'
+    : pathname.replace(/\/+$/, '') === '/credits'
+      ? (state?.creditsRole === 'owner' ? 'owner' : 'customer')
+      : (roleOf(pathname) ?? 'customer')
+
+  useEffect(() => {
+    if (isRestaurantOwner) {
+      document.documentElement.dataset.hue = 'cobalt'
+    } else {
+      delete document.documentElement.dataset.hue
+    }
+    return () => {
+      delete document.documentElement.dataset.hue
+    }
+  }, [isRestaurantOwner])
   function onUserUpdated(updated) {
     userRevision.current += 1
     setProfile({ token, user: updated })
@@ -78,10 +95,18 @@ export default function Layout() {
     }
   }, [open])
 
+  useEffect(() => {
+    if (isRestaurantOwner && pathname.startsWith('/customer')) {
+      navigate(pathname === '/customer/account' ? '/owner/account' : '/owner', { replace: true })
+    }
+  }, [isRestaurantOwner, pathname, navigate])
+
   // New route starts at the top.
   useEffect(() => { if (!window.location.hash) window.scrollTo(0, 0) }, [pathname])
 
-  const accountLink = signedIn ? { to: '/customer/account', label: 'My account' } : { to: '/login', label: 'Sign in' }
+  const accountLink = signedIn
+    ? { to: isRestaurantOwner ? '/owner/account' : '/customer/account', label: 'My account' }
+    : { to: '/login', label: 'Sign in' }
 
   function signOut() {
     if (!window.confirm('Are you sure you want to sign out?')) return
@@ -102,7 +127,7 @@ export default function Layout() {
       <header className="header mode-field">
         <div className="wrap header__bar">
           <div className="header__brand">
-            <Link className="wordmark" to="/" aria-label="Double Double, home">Double Double</Link>
+            <Link className="wordmark" to={isRestaurantOwner ? '/owner' : '/'} aria-label="Double Double, home">Double Double</Link>
             {role && <span className="micro">//{ROLES[role].label}</span>}
           </div>
           <nav aria-label="Primary">
@@ -115,9 +140,9 @@ export default function Layout() {
           </nav>
           {signedIn ? (
             <div className="nav-links header__session">
-              {accountName && <span className="small">Logged in as: {accountName}</span>}
-              {userError && <span className="small" role="alert">{userError}</span>}
               <button className="btn btn--sm" type="button" onClick={signOut}>Sign out</button>
+              {accountName && <span className="header__user">Logged in as: {accountName}</span>}
+              {userError && <span className="header__user" role="alert">{userError}</span>}
             </div>
           ) : (
             <Link className="btn btn--sm nav-links" to={accountLink.to}>{accountLink.label}</Link>
@@ -146,7 +171,15 @@ export default function Layout() {
       </header>
 
       <main id="main" tabIndex={-1}>
-        <Outlet context={{ onUserUpdated, sessionExpired }} />
+        {isOwnerRoute && (!signedIn || !userId) ? (
+          <Navigate to="/login" replace />
+        ) : isOwnerRoute && !user && !userError ? (
+          <section className="section mode-paper"><div className="wrap"><Loading>Checking access.</Loading></div></section>
+        ) : isOwnerRoute && (!ownerAllowed || userError) ? (
+          <Navigate to="/customer" replace />
+        ) : (
+          <Outlet context={{ onUserUpdated, sessionExpired, user }} />
+        )}
       </main>
 
       <dialog className="session-dialog mode-paper" ref={sessionDialog} aria-labelledby="session-expired-title" onCancel={(event) => event.preventDefault()}>

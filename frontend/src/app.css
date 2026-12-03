@@ -28,15 +28,17 @@
 .credits-grid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--s-6); }
 @media (min-width: 600px) { .credits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .credits { display: grid; grid-template-columns: var(--s-9) minmax(0, 1fr); gap: var(--s-4); align-items: start; padding: var(--s-4) 0; box-shadow: inset 0 -1px 0 0 var(--line); }
+.credits--centered { align-items: center; }
 .credits__thumbnail { width: var(--s-9); height: var(--s-9); object-fit: cover; border-radius: var(--r); }
+.credits__thumbnail--circle { border-radius: 50%; }
 .credits__thumbnail--logo { object-fit: contain; }
 .credits__thumbnail[src^="/food/steves-"] { object-fit: contain; }
 .credits__text { min-width: 0; overflow-wrap: anywhere; }
 
 /* Role shell and order rows */
 .header__brand { display: flex; align-items: baseline; gap: var(--s-3); min-width: 0; }
-.header__session { justify-self: end; gap: var(--s-3); }
-.header__session .small { text-align: right; overflow-wrap: anywhere; }
+.header__session { justify-self: end; flex-direction: column; align-items: flex-end; gap: var(--s-1); }
+.header__user { font-family: system-ui, -apple-system, sans-serif; font-size: var(--t-micro); line-height: 1.2; color: var(--fg-2); text-align: right; white-space: nowrap; }
 .header__session .btn { flex-shrink: 0; }
 .session-dialog { width: min(90vw, 560px); max-width: none; margin: auto; padding: var(--s-6); border: 0; border-radius: var(--r); box-shadow: var(--ring); }
 .session-dialog::backdrop { background: color-mix(in oklch, var(--ink) 70%, transparent); }
@@ -58,3 +60,108 @@
 .step:first-child { box-shadow: inset 0 1px 0 0 var(--line), inset 0 -1px 0 0 var(--line); }
 .step[data-state="todo"] > span:first-child { color: var(--fg-2); }
 .step[data-state="done"] > span:first-child::before { content: "DONE  "; font-size: var(--t-micro); letter-spacing: 0.1em; }
+
+/* Star Rating Component */
+.star-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.stars {
+  display: inline-flex;
+  gap: 2px;
+  --star-size: 24px;
+}
+
+.star {
+  width: var(--star-size);
+  height: var(--star-size);
+  flex-shrink: 0;
+}
+
+.star-background {
+  fill: var(--fg-2);
+  opacity: 0.3;
+}
+
+.star-foreground {
+  fill: var(--accent, gold);
+}
+
+.star-empty .star-background {
+  fill: var(--fg-2);
+  opacity: 0.2;
+}
+
+.rating-text {
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--fg-1);
+}
+
+/* Logo Upload Component */
+.logo-upload-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.logo-upload-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.logo-upload-controls > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.logo-upload-input {
+  padding: var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.logo-upload-input:focus {
+  outline: 2px solid var(--accent, gold);
+  outline-offset: 2px;
+}
+
+.logo-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: color-mix(in oklch, var(--line) 20%, var(--bg));
+}
+
+.logo-preview-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 200px;
+  aspect-ratio: 1 / 1;
+}
+
+.logo-thumbnail {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--r);
+  object-fit: contain;
+}
+
+.label {
+  display: block;
+  font-weight: 500;
+  font-size: var(--t-small);
+  color: var(--fg-1);
+  margin-bottom: var(--s-1);
+}

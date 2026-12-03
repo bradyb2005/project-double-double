@@ -36,6 +36,7 @@ export default function App() {
         <Route path="customer/orders/confirmation/:orderId" element={<OrderConfirmation />} />
         
         <Route path="owner" element={<Dashboard />} />
+        <Route path="owner/account" element={<Account />} />
         <Route path="owner/menu" element={<OwnerMenu />} />
         <Route path="owner/restaurants/new" element={<AddRestaurant />} />
         <Route path="owner/restaurant/edit" element={<EditRestaurant />} />

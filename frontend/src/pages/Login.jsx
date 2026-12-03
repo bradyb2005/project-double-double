@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Field from '../components/Field'
-import { loginUser, saveAccessToken, getAccessToken } from '../api'
+import { loginUser, saveAccessToken, getAccessToken, getAuthenticatedUserId, getUser } from '../api'
+import { setManagedRestaurant } from '../demoStore'
 
 const TEST_ACCOUNTS = [
   { label: 'Fill customer test account', email: 'customer.test@example.com', password: 'SecurePassword123!' },
@@ -18,9 +19,25 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    if (getAccessToken()) {
-      navigate('/customer', { replace: true })
-    }
+    const token = getAccessToken()
+    const userId = getAuthenticatedUserId()
+    if (!token || !userId) return
+    let active = true
+    getUser(userId).then(
+      (user) => {
+        if (!active) return
+        if (user.role === 'restaurant') {
+          if (user.restaurant_id) setManagedRestaurant(user.restaurant_id)
+          navigate('/owner', { replace: true })
+        } else {
+          navigate('/customer', { replace: true })
+        }
+      },
+      () => {
+        if (active) navigate('/customer', { replace: true })
+      },
+    )
+    return () => { active = false }
   }, [navigate])
 
   function fillAccount(account) {
@@ -36,7 +53,14 @@ export default function Login() {
     try {
       const response = await loginUser({ email, password })
       saveAccessToken(response.access_token)
-      navigate('/customer', { replace: true })
+      const userId = getAuthenticatedUserId()
+      const user = userId ? await getUser(userId) : null
+      if (user?.role === 'restaurant') {
+        if (user.restaurant_id) setManagedRestaurant(user.restaurant_id)
+        navigate('/owner', { replace: true })
+      } else {
+        navigate('/customer', { replace: true })
+      }
     } catch (requestError) {
       setError(requestError.message)
       setBusy(false)

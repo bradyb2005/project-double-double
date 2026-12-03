@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { getMenu, getRestaurantOrders, formatOrderTime, formatPrice, orderStatusLabel } from '../../api'
+import { restaurantPhoto } from '../../foodImages'
 import { setManagedRestaurant } from '../../demoStore'
 import { useFetch } from '../../useFetch'
 import ManagedRestaurant from '../../components/ManagedRestaurant'
@@ -12,21 +13,31 @@ const GROUPS = [
   ['Finished', ['delivered', 'cancelled']],
 ]
 
-function Queue({ restaurant }) {
+function Queue({ restaurant, canSwitch }) {
   const menu = useFetch(() => getMenu(restaurant.id), [restaurant.id])
   const ordersFetch = useFetch(() => getRestaurantOrders(restaurant.id), [restaurant.id])
   const mine = ordersFetch.data ?? []
   const open = mine.filter((o) => !['delivered', 'cancelled'].includes(o.status))
   const unavailable = (menu.data ?? []).filter((i) => i.availability === false).length
+  const photo = restaurantPhoto(restaurant)
 
   return (
     <>
       <title>{`Dashboard | Double Double`}</title>
-      <section className="section mode-field">
+      <section className="section mode-field restaurant-summary-section">
         <div className="wrap stack" style={{ '--stack': 'var(--s-7)' }}>
-          <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
-            <span className="eyebrow">You are running</span>
-            <h1 className="display">{restaurant.name}</h1>
+          <div className="restaurant-summary">
+            <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
+              <span className="eyebrow">You are running</span>
+              <h1 className="h3">{restaurant.name}</h1>
+            </div>
+            {photo && (
+              <figure className="restaurant-summary__photo">
+                <div className={`duo photo-natural${photo.startsWith('/logos/') ? ' restaurant-logo' : ''}`}>
+                  <img src={photo} alt="" width="900" height="675" />
+                </div>
+              </figure>
+            )}
           </div>
           <dl className="grid grid--3" style={{ gap: 'var(--s-4) var(--s-5)' }}>
             <div className="fact"><dt className="micro">Open orders</dt><dd className="h3 num">{open.length}</dd></div>
@@ -39,7 +50,7 @@ function Queue({ restaurant }) {
           <div className="btn-row">
             <Link className="btn" to="/owner/menu">Manage menu</Link>
             <Link className="btn btn--ghost" to="/owner/restaurant/edit">Edit details</Link>
-            <button className="btn btn--ghost" type="button" onClick={() => setManagedRestaurant(null)}>Switch restaurant</button>
+            {canSwitch && <button className="btn btn--ghost" type="button" onClick={() => setManagedRestaurant(null)}>Switch restaurant</button>}
           </div>
         </div>
       </section>
@@ -95,5 +106,5 @@ function Queue({ restaurant }) {
 }
 
 export default function Dashboard() {
-  return <ManagedRestaurant>{(r) => <Queue restaurant={r} />}</ManagedRestaurant>
+  return <ManagedRestaurant>{(r, opts) => <Queue restaurant={r} canSwitch={opts.canSwitch} />}</ManagedRestaurant>
 }

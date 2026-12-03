@@ -19,6 +19,7 @@ export default function EditMenuItem() {
     return <NotFound title="Restaurant not found" back />
   }
   const item = menu.data?.find((i) => String(i.id) === itemId)
+  const categories = [...new Set((menu.data ?? []).map((i) => i.category).filter(Boolean))]
   if (menu.data && !item) return <NotFound title="Menu item not found" back />
 
   async function save(payload) {
@@ -44,6 +45,7 @@ export default function EditMenuItem() {
         {menu.error && !menu.loading && <ErrorState error={menu.error} onRetry={menu.reload} />}
         {item && (
           <MenuItemForm
+            categories={categories}
             initial={{
               name: item.name, price: String(item.price), category: item.category,
               description: item.description ?? '', image: item.image ?? '', availability: item.availability !== false,

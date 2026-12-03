@@ -168,7 +168,7 @@ export default function Cart() {
 
   return (
     <section className="section mode-paper">
-      <title>Restaurants | Double Double</title>
+      <title>Cart | Double Double</title>
       <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
         <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
           <span className="eyebrow">Your cart</span>

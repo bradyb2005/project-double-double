@@ -9,11 +9,11 @@ export const ROLES = {
     ],
   },
   owner: {
-    label: 'Owner',
+    label: 'Restaurant owner',
     nav: [
-      { to: '/owner', label: 'Dashboard', end: true },
+      { to: '/owner', label: 'My Restaurant', end: true },
       { to: '/owner/menu', label: 'Menu' },
-      { to: '/owner/restaurants/new', label: 'Add restaurant' },
+      { to: '/owner/restaurant/edit', label: 'Edit details' },
     ],
   },
 }

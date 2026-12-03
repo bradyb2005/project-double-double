@@ -64,7 +64,7 @@ export default function Orders() {
 
   return (
     <section className="section mode-paper">
-      <title>Restaurants | Double Double</title>
+      <title>Orders | Double Double</title>
       <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
         <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
           <span className="eyebrow">Orders</span>

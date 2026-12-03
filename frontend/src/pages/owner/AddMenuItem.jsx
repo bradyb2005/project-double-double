@@ -15,6 +15,7 @@ export default function AddMenuItem() {
   }
 
   const r = restaurant.data
+  const categories = [...new Set((r?.menu ?? []).map((i) => i.category).filter(Boolean))]
   return (
     <section className="section mode-paper">
       <title>Add menu item | Double Double</title>
@@ -26,6 +27,7 @@ export default function AddMenuItem() {
           {restaurant.error && !restaurant.loading && <p className="small" role="alert">{restaurant.error.message}</p>}
         </div>
         <MenuItemForm
+          categories={categories}
           submitLabel="Add item" busyLabel="Saving" cancelTo="/owner/menu"
           onSubmit={async (payload) => {
             await createMenuItem(id, payload)

@@ -24,6 +24,7 @@ function Editor({ restaurant: r }) {
           initial={{
             name: r.name, cuisine: r.cuisine ?? '', phone: r.phone ?? '', address: r.address ?? '',
             postalcode: r.postalcode ?? '', city: r.location?.city ?? '', province: r.location?.province ?? '',
+            logo: r.logo ?? null,
           }}
           submitLabel="Save changes" busyLabel="Saving" cancelTo="/owner" onSubmit={save}
         />
