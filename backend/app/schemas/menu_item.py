@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class ItemCreate(BaseModel):
@@ -23,3 +23,13 @@ class ItemUpdate(BaseModel):
 # update_menu_item returns only the id plus the fields that were changed
 class ItemUpdated(ItemUpdate):
     id: int
+
+class MenuReorder(BaseModel):
+    """Request to reorder menu items. Send a list of item IDs in the new order."""
+    item_ids: list[int]
+    
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {"item_ids": [1, 2, 3]}
+        }
+    )
