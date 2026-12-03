@@ -104,6 +104,34 @@ class TestListOrders:
         assert response.json() == []
 
 
+class TestRoleVisibleOrders:
+    def test_customer_cannot_use_role_wide_order_list(self, client, auth_headers):
+        response = client.get("/orders", headers=auth_headers)
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+    def test_admin_can_list_all_orders(self, client, auth_headers, user_repository):
+        user_repository.update_user(1, {"role": "admin"})
+        response = client.get("/orders", headers=auth_headers)
+        assert response.status_code == status.HTTP_200_OK
+        assert {order["id"] for order in response.json()} == {1, 2, 3}
+
+    def test_restaurant_requires_restaurant_assignment(self, client, auth_headers, user_repository):
+        user_repository.update_user(1, {"role": "restaurant"})
+        response = client.get("/orders", headers=auth_headers)
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+    def test_restaurant_can_list_assigned_restaurant_orders(self, client, auth_headers, user_repository):
+        user_repository.update_user(1, {"role": "restaurant", "restaurant_id": 1})
+        response = client.get("/orders", headers=auth_headers)
+        assert response.status_code == status.HTTP_200_OK
+        assert {order["id"] for order in response.json()} == {1, 2, 3}
+
+    def test_restaurant_cannot_list_another_restaurant(self, client, auth_headers, user_repository):
+        user_repository.update_user(1, {"role": "restaurant", "restaurant_id": 1})
+        response = client.get("/restaurants/2/orders", headers=auth_headers)
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
 class TestGetOrder:
     def test_get_order_requires_authentication(self, client):
         response = client.get("/users/1/orders/3")

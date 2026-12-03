@@ -310,6 +310,28 @@ class OrderService:
             raise ValueError(f"Order with ID {order_id} not found.")
         return order
 
+    def get_all_orders(self):
+        orders = self.order_repository.get_all_orders()
+        return sorted(
+            orders,
+            key=lambda order: (order.get("created_at", ""), order.get("id", 0)),
+            reverse=True,
+        )
+
+    def get_restaurant_orders(self, restaurant_id: int):
+        if hasattr(self.order_repository, "get_orders_by_restaurant_id"):
+            orders = self.order_repository.get_orders_by_restaurant_id(restaurant_id)
+        else:
+            orders = [
+                order for order in self.order_repository.get_all_orders()
+                if order.get("restaurant_id") == restaurant_id
+            ]
+        return sorted(
+            orders,
+            key=lambda order: (order.get("created_at", ""), order.get("id", 0)),
+            reverse=True,
+        )
+
     def update_order_status(self, order_id: int, new_status: OrderStatus):
         order = self.order_repository.get_order_by_id(order_id)
 

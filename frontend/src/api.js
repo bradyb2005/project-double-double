@@ -71,11 +71,13 @@ export const clearServerCart = (userId) => request(`/users/${userId}/cart`, { me
 export const checkout = (userId) => request(`/users/${userId}/orders/checkout`, { method: 'POST' })
 export const getOrders = (userId) => request(`/users/${userId}/orders`)
 export const getOrder = (userId, orderId) => request(`/users/${userId}/orders/${orderId}`)
+export const getVisibleOrders = () => request('/orders')
+export const getRestaurantOrders = (restaurantId) => request(`/restaurants/${restaurantId}/orders`)
 export const ORDER_STATUS = {
-  pending: 'Pending', preparing: 'Preparing', out_for_delivery: 'Out for delivery',
-  delivered: 'Delivered', cancelled: 'Cancelled',
+  pending: 'Pending', in_progress: 'Preparing', delivery_pending: 'Ready for delivery',
+  delivering: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled',
 }
-export const ORDER_STEPS = ['pending', 'preparing', 'out_for_delivery', 'delivered']
+export const ORDER_STEPS = ['pending', 'in_progress', 'delivery_pending', 'delivering', 'delivered']
 export const orderStatusLabel = (status) => ORDER_STATUS[status] ?? status
 export const isOrderActive = (order) => !['delivered', 'cancelled'].includes(order.status)
 export const formatOrderTime = (iso) =>

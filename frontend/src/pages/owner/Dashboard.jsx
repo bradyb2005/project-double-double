@@ -1,23 +1,21 @@
 import { Link } from 'react-router-dom'
-import { getMenu } from '../../api'
-import { actionsFor, advanceOrder, setManagedRestaurant, useDemo } from '../../demoStore'
+import { getMenu, getRestaurantOrders, formatOrderTime, formatPrice, orderStatusLabel } from '../../api'
+import { setManagedRestaurant } from '../../demoStore'
 import { useFetch } from '../../useFetch'
-import DemoNote from '../../components/DemoNote'
 import ManagedRestaurant from '../../components/ManagedRestaurant'
-import OrderRow from '../../components/OrderRow'
-import { Empty } from '../../components/States'
+import { Empty, ErrorState, Loading } from '../../components/States'
 
 const GROUPS = [
-  ['New', ['placed']],
-  ['In the kitchen', ['preparing']],
-  ['Out for delivery', ['out_for_delivery']],
+  ['New', ['pending']],
+  ['In the kitchen', ['in_progress']],
+  ['Out for delivery', ['delivery_pending', 'delivering']],
   ['Finished', ['delivered', 'cancelled']],
 ]
 
 function Queue({ restaurant }) {
-  const { orders } = useDemo()
   const menu = useFetch(() => getMenu(restaurant.id), [restaurant.id])
-  const mine = orders.filter((o) => o.restaurantId === restaurant.id)
+  const ordersFetch = useFetch(() => getRestaurantOrders(restaurant.id), [restaurant.id])
+  const mine = ordersFetch.data ?? []
   const open = mine.filter((o) => !['delivered', 'cancelled'].includes(o.status))
   const unavailable = (menu.data ?? []).filter((i) => i.availability === false).length
 
@@ -51,9 +49,10 @@ function Queue({ restaurant }) {
           <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
             <span className="eyebrow"><b>#1</b>Orders</span>
             <h2 className="h2">Order queue</h2>
-            <DemoNote />
           </div>
-          {mine.length === 0 && (
+          {ordersFetch.loading && <Loading>Fetching restaurant orders.</Loading>}
+          {ordersFetch.error && <ErrorState error={ordersFetch.error} onRetry={ordersFetch.reload} />}
+          {!ordersFetch.loading && !ordersFetch.error && mine.length === 0 && (
             <Empty title="No orders yet">
               When a customer orders from {restaurant.name}, it appears here. Open the customer view in another tab to place one.
             </Empty>
@@ -65,16 +64,26 @@ function Queue({ restaurant }) {
               <div className="stack" style={{ '--stack': 'var(--s-4)' }} key={heading}>
                 <h3 className="eyebrow">{heading} ({list.length})</h3>
                 <ul className="work-list">
-                  {list.map((o) => (
-                    <OrderRow key={o.id} order={o} title={o.customer.name}>
-                      {actionsFor(o, 'owner').map((a) => (
-                        <button
-                          key={a.to} className={`btn btn--sm${a.to === 'cancelled' ? ' btn--ghost' : ''}`} type="button"
-                          onClick={() => advanceOrder(o.id, a.to, 'owner')}
-                        >{a.label}</button>
-                      ))}
-                    </OrderRow>
-                  ))}
+                  {list.map((o) => {
+                    const details = o.customer_details ?? {}
+                    const name = `${details.firstname ?? ''} ${details.lastname ?? ''}`.trim() || `Customer ${o.customer_id}`
+                    return (
+                      <li className="order-item" key={o.id}>
+                        <div className="work work--text">
+                          <span className="work__idx eyebrow">#{o.id}</span>
+                          <div className="work__body">
+                            <h3 className="h3 work__title">{name}</h3>
+                            <p className="small muted measure">{o.items.map((i) => `${i.quantity} x ${i.name}`).join(', ')}</p>
+                            <p className="micro muted">{formatOrderTime(o.created_at)}</p>
+                          </div>
+                          <div className="work__meta">
+                            <p className="work__price num">{formatPrice(o.total_price)}</p>
+                            <p className="micro">//{orderStatusLabel(o.status)}</p>
+                          </div>
+                        </div>
+                      </li>
+                    )
+                  })}
                 </ul>
               </div>
             )
