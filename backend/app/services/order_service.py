@@ -155,14 +155,30 @@ class OrderValidator:
 
         validated_items = []
         for cart_item in cart.items:
-            menu_item = next(
-                (
-                    item
-                    for item in restaurant.get("menu", [])
-                    if item.get("id") == cart_item.item_id
-                ),
-                None,
-            )
+            menu = restaurant.get("menu", [])
+            menu_item = None
+            
+            # Check if menu is grouped by category
+            if menu and isinstance(menu[0], dict) and "category" in menu[0] and "items" in menu[0]:
+                # Grouped structure: search through all items in all categories
+                for group in menu:
+                    for it in group.get("items", []):
+                        if it.get("id") == cart_item.item_id:
+                            menu_item = it
+                            break
+                    if menu_item:
+                        break
+            else:
+                # Flat structure: search directly
+                menu_item = next(
+                    (
+                        item
+                        for item in menu
+                        if item.get("id") == cart_item.item_id
+                    ),
+                    None,
+                )
+            
             if menu_item is None:
                 raise ValueError(
                     f"Item with ID {cart_item.item_id} not found in restaurant "
