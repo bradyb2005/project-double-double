@@ -3,9 +3,6 @@ from app.repositories.user_repository import UserRepository
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.core.security import decode_access_token
-from app.repositories.user_repository import UserRepository
-
 bearer_scheme = HTTPBearer(auto_error=False)
 bearer_credentials_dependency = Depends(bearer_scheme)
 
@@ -64,3 +61,38 @@ def require_same_user(user_id: int, current_user=current_user_dependency):
             detail="You can only access your own profile",
         )
     return current_user
+
+
+def _owned_restaurant_ids(user: dict) -> set[int]:
+    ids: set[int] = set()
+    if user.get("restaurant_id") is not None:
+        ids.add(user["restaurant_id"])
+    for rid in user.get("restaurant_ids") or []:
+        ids.add(rid)
+    return ids
+
+
+def require_restaurant_creator(current_user=current_user_dependency):
+    if current_user.get("role") not in ("restaurant", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only restaurant owners can manage restaurants",
+        )
+    return current_user
+
+
+def require_restaurant_owner(restaurant_id: int, current_user=current_user_dependency):
+    role = current_user.get("role")
+    if role == "admin":
+        return current_user
+    if role == "restaurant":
+        if restaurant_id in _owned_restaurant_ids(current_user):
+            return current_user
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only manage your own restaurant",
+        )
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Only restaurant owners can manage restaurants",
+    )

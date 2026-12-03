@@ -41,7 +41,29 @@ class RestaurantRepository:
         restaurants = self.get_all_restaurants()
         for restaurant in restaurants:
             if restaurant["id"] == restaurant_id:
-                restaurant.setdefault("menu", []).append(item)
+                menu = restaurant.setdefault("menu", [])
+                category = item.get("category", "Other")
+                
+                # Check if menu is grouped by category
+                is_grouped = menu and isinstance(menu[0], dict) and "category" in menu[0] and "items" in menu[0]
+                
+                if is_grouped:
+                    # Find or create category group
+                    category_group = None
+                    for group in menu:
+                        if group.get("category") == category:
+                            category_group = group
+                            break
+                    
+                    if category_group is None:
+                        category_group = {"category": category, "items": []}
+                        menu.append(category_group)
+                    
+                    category_group["items"].append(item)
+                else:
+                    # Flat structure - just append
+                    menu.append(item)
+                
                 self.save_restaurants(restaurants)
                 return item
         return None
