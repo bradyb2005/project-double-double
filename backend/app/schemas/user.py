@@ -61,7 +61,15 @@ class UserCreate(UserBase):
     """Schema for creating a new user, including the `password` field."""
     password: str = Field(..., min_length=8, max_length=128)
 
-class UserUpdate(UserBase):
+    @field_validator("role")
+    @classmethod
+    def forbid_admin_role(cls, value: UserRole) -> UserRole:
+        """Prevents self-registration as an admin."""
+        if value == UserRole.ADMIN:
+            raise ValueError("Admin role cannot be assigned during registration")
+        return value
+
+class UserUpdate(BaseModel):
     """Schema for updating user information. All fields are optional."""
     firstname: str | None = None
     lastname: str | None = None
@@ -69,6 +77,14 @@ class UserUpdate(UserBase):
     phone: str | None = Field(default=None, pattern=r"^\d{10}$")
     address: Address | None = None
     is_active: bool | None = None
+
+    @field_validator('phone')
+    @classmethod
+    def clean_phone(cls, value: str | None) -> str | None:
+        """Cleans the phone number by removing non-digit characters."""
+        if value is None:
+            return value
+        return "".join(char for char in value if char.isdigit())
 
 class User(UserBase):
     """Schema for what is saved to users.json."""

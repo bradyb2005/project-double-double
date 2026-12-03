@@ -104,31 +104,14 @@ class RestaurantService:
         return self.repository.add_menu_item(restaurant_id, item_dict)
 
     def validate_menu_item_data(self, item):
-       allowed_categories = [
-           "Starters",
-            "Pizza",
-            "Pasta",
-            "Mains",
-            "Vegetarian",
-            "Dim Sum",
-            "Rolls",
-            "Nigiri",
-            "Burgers",
-            "Sides",
-            "Bread",
-            "Tacos",
-            "Burritos",
-            "Dessert",
-            "Drinks",
-       ]
-       if item.name is not None and not item.name.strip():
-        raise ValueError("Item name cannot be empty")
+        if item.name is not None and not item.name.strip():
+            raise ValueError("Item name cannot be empty")
 
-       if item.price is not None and item.price <= 0:
-              raise ValueError("Item price must be greater than 0")
+        if item.price is not None and item.price <= 0:
+            raise ValueError("Item price must be greater than 0")
 
-       if item.category is not None and item.category.strip().lower() not in [c.lower() for c in allowed_categories]:
-              raise ValueError("Invalid category")
+        if item.category is not None and not item.category.strip():
+            raise ValueError("Category cannot be empty")
 
     def update_restaurant(self,restaurant_id: int, restaurant: RestaurantUpdate):
         self.validate_phone_postal(restaurant) #validate phone and postal code if changed

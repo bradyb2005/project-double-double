@@ -59,6 +59,7 @@ class RestaurantCreate(BaseModel):
     address: str
     postalcode: str
     location: Location
+    logo: str | None = None
     is_active: bool = True
     hours_of_operation: OperatingHours | None = Field(
         default=None,
@@ -73,6 +74,7 @@ class RestaurantUpdate(BaseModel):
     address: str | None = None
     postalcode: str | None = None
     location: Location | None = None
+    logo: str | None = None
     is_active: bool | None = None
     hours_of_operation: OperatingHours | None = Field(
         default=None,
@@ -86,6 +88,7 @@ class RestaurantRead(BaseModel):
     address: str
     postalcode: str
     location: Location
+    logo: str | None = None
     rating: float | None = 0.0
     is_active: bool = True
     hours_of_operation: OperatingHours | None = Field(

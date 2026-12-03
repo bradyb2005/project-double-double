@@ -9,6 +9,12 @@ def override_dependency(restaurant_service):
     yield
     app.dependency_overrides.clear()
 
+@pytest.fixture
+def owner_headers(auth_headers, user_repository):
+    user_repository.update_user(1, {"role": "restaurant", "restaurant_id": 1})
+    return auth_headers
+
+
 class TestGetRestaurants:
     def test_get_restaurants(self, client):
         response = client.get("/restaurants")
@@ -16,23 +22,24 @@ class TestGetRestaurants:
         assert isinstance(response.json(), list)
 
 class TestCreateRestaurant:
-    def test_create_and_update_utc_hours(self, client, valid_restaurant_payload):
+    def test_create_and_update_utc_hours(self, client, valid_restaurant_payload, owner_headers, user_repository):
         hours = {"Monday": [{"open": "17:00", "close": "01:00"}, {"open": "03:00", "close": "04:00"}]}
-        response = client.post("/restaurants", json={**valid_restaurant_payload, "hours_of_operation": hours})
+        response = client.post("/restaurants", json={**valid_restaurant_payload, "hours_of_operation": hours}, headers=owner_headers)
         assert response.status_code == 201
         restaurant_id = response.json()["id"]
         assert response.json()["hours_of_operation"] == hours
+        user_repository.update_user(1, {"restaurant_id": restaurant_id})
         updated = {"Sunday": [{"open": "23:00", "close": "02:00"}]}
-        response = client.put(f"/restaurants/update/{restaurant_id}", json={"hours_of_operation": updated})
+        response = client.put(f"/restaurants/update/{restaurant_id}", json={"hours_of_operation": updated}, headers=owner_headers)
         assert response.status_code == 200
         assert response.json()["hours_of_operation"] == updated
         assert client.get(f"/restaurants/{restaurant_id}").json()["hours_of_operation"] == updated
 
-    def test_reject_invalid_utc_interval(self, client, valid_restaurant_payload):
+    def test_reject_invalid_utc_interval(self, client, valid_restaurant_payload, owner_headers):
         response = client.post("/restaurants", json={
             **valid_restaurant_payload,
             "hours_of_operation": {"Monday": [{"open": "25:00", "close": "01:00"}]},
-        })
+        }, headers=owner_headers)
         assert response.status_code == 422
 
     @pytest.mark.parametrize("hours", [
@@ -40,18 +47,18 @@ class TestCreateRestaurant:
         {"Monday": {"open": "bad", "close": "17:00"}},
         {"Monday": {"open": "09:00"}},
     ])
-    def test_reject_invalid_schedule(self, client, valid_restaurant_payload, hours):
-        response = client.post("/restaurants", json={**valid_restaurant_payload, "hours_of_operation": hours})
+    def test_reject_invalid_schedule(self, client, valid_restaurant_payload, owner_headers, hours):
+        response = client.post("/restaurants", json={**valid_restaurant_payload, "hours_of_operation": hours}, headers=owner_headers)
         assert response.status_code == 422
 
-    def test_create_restaurant_success(self, client, valid_restaurant_payload):
-        response = client.post("/restaurants", json=valid_restaurant_payload)
+    def test_create_restaurant_success(self, client, valid_restaurant_payload, owner_headers):
+        response = client.post("/restaurants", json=valid_restaurant_payload, headers=owner_headers)
         assert response.status_code == 201
         assert response.json()["name"] == valid_restaurant_payload["name"]
 
-    def test_create_restaurant_error_400(self, client, valid_restaurant_payload):
+    def test_create_restaurant_error_400(self, client, valid_restaurant_payload, owner_headers):
         valid_restaurant_payload["phone"] = "invalid-phone"
-        response = client.post("/restaurants", json=valid_restaurant_payload)
+        response = client.post("/restaurants", json=valid_restaurant_payload, headers=owner_headers)
         assert response.status_code == 400
 
 class TestFetchRestaurantDetails:
@@ -145,3 +152,49 @@ class TestFetchRestaurantNames:
         response = client.get("/restaurants?search=nonexistent")
         assert response.status_code == 200
         assert response.json() == []
+
+
+class TestRestaurantAuthorization:
+    def test_create_restaurant_requires_auth(self, client, valid_restaurant_payload):
+        response = client.post("/restaurants", json=valid_restaurant_payload)
+        assert response.status_code == 401
+
+    def test_create_restaurant_rejects_customer(self, client, valid_restaurant_payload, auth_headers):
+        response = client.post("/restaurants", json=valid_restaurant_payload, headers=auth_headers)
+        assert response.status_code == 403
+
+    def test_update_restaurant_requires_auth(self, client):
+        response = client.put("/restaurants/update/1", json={"name": "Hijacked"})
+        assert response.status_code == 401
+
+    def test_update_restaurant_rejects_customer(self, client, auth_headers):
+        response = client.put("/restaurants/update/1", json={"name": "Hijacked"}, headers=auth_headers)
+        assert response.status_code == 403
+
+    def test_update_restaurant_rejects_other_owner(self, client, owner_headers):
+        response = client.put("/restaurants/update/2", json={"name": "Hijacked"}, headers=owner_headers)
+        assert response.status_code == 403
+
+    def test_create_menu_item_requires_auth(self, client, valid_menu_item_payload):
+        response = client.post("/restaurants/1/menu", json=valid_menu_item_payload)
+        assert response.status_code == 401
+
+    def test_create_menu_item_rejects_other_owner(self, client, valid_menu_item_payload, owner_headers):
+        response = client.post("/restaurants/2/menu", json=valid_menu_item_payload, headers=owner_headers)
+        assert response.status_code == 403
+
+    def test_create_menu_item_allows_owner(self, client, valid_menu_item_payload, owner_headers):
+        response = client.post("/restaurants/1/menu", json=valid_menu_item_payload, headers=owner_headers)
+        assert response.status_code == 201
+
+    def test_update_menu_item_requires_auth(self, client):
+        response = client.put("/restaurants/1/menu/1", json={"price": 0.01})
+        assert response.status_code == 401
+
+    def test_update_menu_item_rejects_other_owner(self, client, owner_headers):
+        response = client.put("/restaurants/2/menu/1", json={"price": 0.01}, headers=owner_headers)
+        assert response.status_code == 403
+
+    def test_update_menu_item_allows_owner(self, client, owner_headers):
+        response = client.put("/restaurants/1/menu/1", json={"price": 12.5}, headers=owner_headers)
+        assert response.status_code == 200

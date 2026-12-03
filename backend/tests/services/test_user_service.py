@@ -36,6 +36,16 @@ class TestCreateUser:
 
         assert created_user["role"] == "restaurant"
 
+    def test_create_user_rejects_admin_role(self, user_service, valid_user_create):
+        from app.schemas.user import UserCreate
+
+        admin_user = UserCreate.model_construct(
+            **{**valid_user_create.model_dump(), "role": UserRole.ADMIN}
+        )
+
+        with pytest.raises(ValueError, match="Admin role cannot be assigned"):
+            user_service.create_user(admin_user)
+
 class TestViewUser:
     def test_view_user_returns_profile_details(self, user_service):
         user = user_service.view_user(1)
@@ -129,6 +139,7 @@ class TestUserCreateSchema:
             {"email": "invalid-email"},
             {"phone": "123"},
             {"password": "short"},
+            {"role": "admin"},
         ],
     )
     def test_user_create_rejects_missing_or_invalid_profile_data(self, valid_user_payload, overrides):
