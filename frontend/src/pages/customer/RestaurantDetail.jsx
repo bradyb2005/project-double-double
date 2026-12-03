@@ -90,7 +90,7 @@ export default function RestaurantDetail() {
         <div className="wrap stack" style={{ '--stack': 'var(--s-5)' }}>
           <div className="stack" style={{ '--stack': 'var(--s-2)' }}>
             <span className="eyebrow">Menu</span>
-            <h2 className="h3">What is on offer</h2>
+            <h2 className="h3">What we've got</h2>
             {r?.is_active === false && <p className="small" role="status">This restaurant is no longer available for new orders on Double Double.</p>}
             {r?.name === "Steve's Poké Bar" && (
               <p className="small muted">
