@@ -153,6 +153,22 @@ class TestUpdateCart:
         assert cart.subtotal == pytest.approx(36.46)
         assert user_repository.get_user_by_id(1)["cart"] == cart.model_dump(mode="json")
 
+class TestInactiveRestaurantCart:
+    def test_inactive_restaurant_rejects_additions_but_allows_removal(self, cart_service, restaurant_repository):
+        cart_service.add_to_cart(1, item_id=1, restaurant_id=1, quantity=2)
+        restaurants = restaurant_repository.get_all_restaurants()
+        restaurants[0]["is_active"] = False
+        restaurant_repository.save_restaurants(restaurants)
+
+        with pytest.raises(ValueError, match="Restaurant.*not active"):
+            cart_service.add_to_cart(1, item_id=1, restaurant_id=1, quantity=1)
+        with pytest.raises(ValueError, match="Restaurant.*not active"):
+            cart_service.update_cart_item(1, item_id=1, new_quantity=3)
+
+        cart = cart_service.update_cart_item(1, item_id=1, new_quantity=1)
+        assert cart.items[0].quantity == 1
+        assert cart_service.clear_cart(1).items == []
+
 class TestInactiveUserCannotModifyCart:
     def test_inactive_user_cannot_remove_update_or_clear(self, cart_service, user_repository):
         cart_service.add_to_cart(1, item_id=1, restaurant_id=1, quantity=1)
