@@ -1,6 +1,6 @@
 from app.core.dependencies import current_user_dependency
 from app.schemas.error import ErrorResponse
-from app.schemas.order import Order, OrderStatus
+from app.schemas.order import Order
 from app.services.order_service import OrderService
 from fastapi import APIRouter, Depends, HTTPException, Path, status
 
