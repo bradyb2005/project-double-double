@@ -198,3 +198,24 @@ class TestRestaurantAuthorization:
     def test_update_menu_item_allows_owner(self, client, owner_headers):
         response = client.put("/restaurants/1/menu/1", json={"price": 12.5}, headers=owner_headers)
         assert response.status_code == 200
+
+class TestReorderMenuRoute:
+    def test_reorder_menu_requires_auth(self, client):
+        """Reorder menu should require authentication"""
+        response = client.put(
+            "/restaurants/1/menu/reorder",
+            json={"item_ids": [1, 2, 3]}
+        )
+        assert response.status_code == 401
+
+    def test_reorder_menu_success(self, client, owner_headers):
+        """Reorder menu should work for owner"""
+        response = client.put(
+            "/restaurants/1/menu/reorder",
+            json={"item_ids": [2, 1, 3]},
+            headers=owner_headers
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert len(data) == 3
+        assert [item["id"] for item in data] == [2, 1, 3]
