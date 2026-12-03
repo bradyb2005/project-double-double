@@ -16,7 +16,7 @@ function Editor({ restaurant: r }) {
       <title>Edit restaurant | Double Double</title>
       <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
         <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
-          <span className="eyebrow"><b>#{r.id}</b>Edit restaurant</span>
+          <span className="eyebrow">Edit restaurant</span>
           <h1 className="h2">{r.name}</h1>
           <p className="measure muted">Change the details customers see. Blank fields keep their current value.</p>
         </div>

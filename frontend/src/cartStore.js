@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import {
-  addCartItem, clearServerCart, getAuthenticatedUserId, getCart, removeCartItem, updateCartItem,
+  addCartItem, clearServerCart, getAccessToken, getAuthenticatedUserId, getCart, removeCartItem, updateCartItem,
 } from './api'
 
 // The customer's cart lives on the backend. This keeps the latest copy so the nav badge and the
@@ -15,10 +15,11 @@ export const cartCount = (cart) => (cart?.items ?? []).reduce((sum, i) => sum + 
 export const cartRestaurantId = (cart) => cart?.items?.[0]?.restaurant_id ?? null
 
 export async function refreshCart() {
+  const token = getAccessToken()
   const id = getAuthenticatedUserId()
   if (!id) { set(null); return null }
   const cart = await getCart(id)
-  set(cart)
+  if (getAccessToken() === token) set(cart)
   return cart
 }
 

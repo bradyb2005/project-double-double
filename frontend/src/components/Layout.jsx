@@ -1,19 +1,63 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ROLES, roleOf } from '../roles'
-import { clearAccessToken, getAccessToken } from '../api'
+import {
+  SESSION_EXPIRED_EVENT, clearAccessToken, expireAccessToken, getAccessToken, getAuthenticatedUserId, getUser,
+} from '../api'
 import { cartCount, refreshCart, useServerCart } from '../cartStore'
 
 export default function Layout() {
   const [open, setOpen] = useState(false)
-  const { pathname } = useLocation()
+  const [sessionExpired, setSessionExpired] = useState(false)
+  const [profile, setProfile] = useState(null)
+  const userRevision = useRef(0)
+  const sessionDialog = useRef(null)
+  const { pathname, state } = useLocation()
   const navigate = useNavigate()
-  const role = roleOf(pathname)
-    const { cart } = useServerCart()
+  const role = pathname.replace(/\/+$/, '') === '/credits'
+    ? (state?.creditsRole === 'owner' ? 'owner' : 'customer')
+    : roleOf(pathname)
+  const { cart } = useServerCart()
   const count = cartCount(cart)
+  const token = getAccessToken()
+  const signedIn = Boolean(token)
+  const userId = getAuthenticatedUserId()
+  useEffect(() => {
+    const onExpired = () => {
+      setOpen(false)
+      setSessionExpired(true)
+      refreshCart().catch((error) => console.error('Unable to refresh cart:', error))
+    }
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired)
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired)
+  }, [])
   // Refetch on every page change so the badge follows login, logout and checkout.
-  useEffect(() => { refreshCart().catch(() => {}) }, [pathname])
-  const signedIn = Boolean(getAccessToken())
+  useEffect(() => {
+    if (token && !userId) expireAccessToken(token)
+    refreshCart().catch(() => {})
+  }, [pathname, token, userId])
+  useEffect(() => {
+    const dialog = sessionDialog.current
+    if (sessionExpired && !dialog.open) dialog.showModal()
+    if (!sessionExpired && dialog.open) dialog.close()
+  }, [sessionExpired])
+  useEffect(() => {
+    let active = true
+    const revision = userRevision.current
+    if (!token || !userId) return () => { active = false }
+    getUser(userId).then(
+      (data) => { if (active && revision === userRevision.current) setProfile({ token, user: data }) },
+      () => { if (active && revision === userRevision.current) setProfile({ token, error: 'Unable to load account name.' }) },
+    )
+    return () => { active = false }
+  }, [token, userId])
+  const user = profile?.token === token ? profile.user : null
+  const userError = signedIn && !userId ? 'Unable to load account name.' : profile?.token === token ? profile.error : ''
+  const accountName = user?.id === userId ? `${user.firstname} ${user.lastname}`.trim() : ''
+  function onUserUpdated(updated) {
+    userRevision.current += 1
+    setProfile({ token, user: updated })
+  }
   const links = (role ? ROLES[role].nav : []).map((l) => ({
     ...l, label: l.to === '/customer/cart' && count ? `Cart (${count})` : l.label,
   }))
@@ -46,6 +90,11 @@ export default function Layout() {
     navigate('/login')
   }
 
+  function finishExpiredSession(destination) {
+    setSessionExpired(false)
+    navigate(destination)
+  }
+
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -61,11 +110,15 @@ export default function Layout() {
               {links.map((l) => (
                 <NavLink key={l.to} to={l.to} end={l.end}>{l.label}</NavLink>
               ))}
-              <NavLink to={accountLink.to}>{accountLink.label}</NavLink>
+              {signedIn && <NavLink to={accountLink.to}>{accountLink.label}</NavLink>}
             </div>
           </nav>
           {signedIn ? (
-            <button className="btn btn--sm nav-links" type="button" onClick={signOut}>Sign out</button>
+            <div className="nav-links header__session">
+              {accountName && <span className="small">Logged in as: {accountName}</span>}
+              {userError && <span className="small" role="alert">{userError}</span>}
+              <button className="btn btn--sm" type="button" onClick={signOut}>Sign out</button>
+            </div>
           ) : (
             <Link className="btn btn--sm nav-links" to={accountLink.to}>{accountLink.label}</Link>
           )}
@@ -82,13 +135,29 @@ export default function Layout() {
             <Link key={l.to} className="menu-link" to={l.to} onClick={() => setOpen(false)}>{l.label} <span>0{i + 1}</span></Link>
           ))}
           <Link className="menu-link" to={accountLink.to} onClick={() => setOpen(false)}>{accountLink.label} <span>0{links.length + 1}</span></Link>
-          {signedIn && <button className="menu-link" type="button" onClick={signOut}>Sign out <span>0{links.length + 2}</span></button>}
+          {signedIn && (
+            <>
+              {accountName && <p className="small">Logged in as: {accountName}</p>}
+              {userError && <p className="small" role="alert">{userError}</p>}
+              <button className="menu-link" type="button" onClick={signOut}>Sign out <span>0{links.length + 2}</span></button>
+            </>
+          )}
         </div>
       </header>
 
       <main id="main" tabIndex={-1}>
-        <Outlet />
+        <Outlet context={{ onUserUpdated, sessionExpired }} />
       </main>
+
+      <dialog className="session-dialog mode-paper" ref={sessionDialog} aria-labelledby="session-expired-title" onCancel={(event) => event.preventDefault()}>
+        <div className="stack" style={{ '--stack': 'var(--s-5)' }}>
+          <h2 className="h3" id="session-expired-title">You&apos;ve been inactive too long. Please sign in again.</h2>
+          <div className="btn-row">
+            <button className="btn" type="button" onClick={() => finishExpiredSession('/login')}>Sign In Again</button>
+            <button className="btn btn--ghost" type="button" onClick={() => finishExpiredSession('/customer')}>Stay signed out</button>
+          </div>
+        </div>
+      </dialog>
 
       <footer>
         <div className="section mode-paper footer-solid">
@@ -99,7 +168,7 @@ export default function Layout() {
                 {links.map((l) => (
                   <Link key={l.to} className="eyebrow" to={l.to}>{l.label}</Link>
                 ))}
-                <Link className="eyebrow" to="/credits">Photo credits</Link>
+                <Link className="eyebrow" to="/credits" state={{ creditsRole: role }}>Credits</Link>
               </nav>
             </div>
           </div>

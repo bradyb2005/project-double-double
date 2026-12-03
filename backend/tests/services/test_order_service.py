@@ -41,18 +41,18 @@ def user():
 def restaurant():
     return {
         "id": 1,
-        "name": "A&W",
+        "name": "Example Restaurant",
         "menu": [
             {
                 "id": 1,
-                "name": "Teen Burger",
+                "name": "First Item",
                 "price": 8.49,
                 "availability": True,
                 "active": True,
             },
             {
                 "id": 2,
-                "name": "Papa Burger",
+                "name": "Second Item",
                 "price": 9.79,
                 "availability": True,
                 "active": True,
@@ -136,13 +136,13 @@ class TestCheckout:
         assert order["items"] == [
             {
                 "item_id": 1,
-                "name": "Teen Burger",
+                "name": "First Item",
                 "price": 8.49,
                 "quantity": 2,
             },
             {
                 "item_id": 2,
-                "name": "Papa Burger",
+                "name": "Second Item",
                 "price": 9.79,
                 "quantity": 1,
             },

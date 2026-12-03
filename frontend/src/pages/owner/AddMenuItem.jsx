@@ -20,7 +20,7 @@ export default function AddMenuItem() {
       <title>Add menu item | Double Double</title>
       <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
         <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
-          <span className="eyebrow"><b>#1</b>New menu item</span>
+          <span className="eyebrow">New menu item</span>
           <h1 className="h2">{r ? `Add to ${r.name}` : 'Add a menu item'}</h1>
           {restaurant.loading && <Loading>Fetching the restaurant.</Loading>}
           {restaurant.error && !restaurant.loading && <p className="small" role="alert">{restaurant.error.message}</p>}

@@ -14,7 +14,7 @@ export default function RestaurantPicker({ title = 'Which restaurant do you run?
 
   return (
     <div className="empty">
-      <span className="eyebrow">#0 Pick one</span>
+      <span className="eyebrow">Pick one</span>
       <h2 className="h3">{title}</h2>
       {loading && <Loading>Fetching restaurants.</Loading>}
       {error && <ErrorState error={error} onRetry={reload} />}
@@ -25,7 +25,7 @@ export default function RestaurantPicker({ title = 'Which restaurant do you run?
         >
           <Field label="Restaurant" as="select" value={choice || (managedId ?? '')} onChange={(e) => setChoice(e.target.value)}>
             <option value="">Choose</option>
-            {data.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+            {data.filter((r) => r.is_active !== false).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </Field>
           <div className="btn-row">
             <button className="btn" type="submit" disabled={!choice}>Manage this restaurant</button>

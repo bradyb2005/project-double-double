@@ -25,7 +25,7 @@ function Queue({ restaurant }) {
       <section className="section mode-field">
         <div className="wrap stack" style={{ '--stack': 'var(--s-7)' }}>
           <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
-            <span className="eyebrow"><b>#{restaurant.id}</b>You are running</span>
+            <span className="eyebrow">You are running</span>
             <h1 className="display">{restaurant.name}</h1>
           </div>
           <dl className="grid grid--3" style={{ gap: 'var(--s-4) var(--s-5)' }}>
@@ -47,7 +47,7 @@ function Queue({ restaurant }) {
       <section className="section mode-paper">
         <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
           <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
-            <span className="eyebrow"><b>#1</b>Orders</span>
+            <span className="eyebrow">Orders</span>
             <h2 className="h2">Order queue</h2>
           </div>
           {ordersFetch.loading && <Loading>Fetching restaurant orders.</Loading>}

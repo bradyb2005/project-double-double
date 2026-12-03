@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Redirect from './components/Redirect'
 import Credits from './pages/Credits'
@@ -23,7 +23,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Login />} />
+        <Route index element={<Navigate to="/customer" replace />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
 

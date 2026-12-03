@@ -10,11 +10,11 @@ export default function ManagedRestaurant({ children }) {
   const { data, error, loading, reload } = useFetch(
     () => (managedId ? getRestaurant(managedId) : Promise.resolve(null)), [managedId],
   )
-  if (!managedId || error?.status === 404) {
+  if (!managedId || error?.status === 404 || data?.is_active === false) {
     return (
       <section className="section mode-paper">
         <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
-          <span className="eyebrow"><b>#1</b>Owner</span>
+          <span className="eyebrow">Owner</span>
           <h1 className="h2">Choose your restaurant</h1>
           <RestaurantPicker />
         </div>

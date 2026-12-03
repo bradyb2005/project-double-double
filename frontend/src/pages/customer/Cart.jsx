@@ -46,6 +46,7 @@ export default function Cart() {
   })
   const totalCents = lines.reduce((sum, l) => sum + l.lineCents, 0)
   const problem = lines.some((l) => !l.menuItem || l.menuItem.availability === false)
+  const restaurantUnavailable = restaurant.data?.is_active === false
   const address = user?.address?.street
 
   async function run(action) {
@@ -90,6 +91,7 @@ export default function Cart() {
       <div className="parts-grid">
         <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
           <span className="eyebrow">Items</span>
+          {restaurant.data?.name === 'Specialty Bakery' && <p className="small muted">These are illustrative demo prices, not Specialty Bakery&apos;s actual prices.</p>}
           <ul>
             {lines.map((l) => (
               <li className="step" key={l.item_id}>
@@ -102,7 +104,7 @@ export default function Cart() {
                   <div className="qty">
                     <button className="btn btn--sm btn--ghost" type="button" disabled={busy} aria-label="Remove one" onClick={() => run(() => setQuantity(l.item_id, l.quantity - 1))}>-</button>
                     <span className="num" aria-live="polite">{l.quantity}</span>
-                    <button className="btn btn--sm btn--ghost" type="button" disabled={busy} aria-label="Add one" onClick={() => run(() => setQuantity(l.item_id, l.quantity + 1))}>+</button>
+                    <button className="btn btn--sm btn--ghost" type="button" disabled={busy || !restaurant.data || restaurantUnavailable} aria-label="Add one" onClick={() => run(() => setQuantity(l.item_id, l.quantity + 1))}>+</button>
                   </div>
                 </div>
                 <p className="work__price num">{formatPrice(l.lineCents / 100)}</p>
@@ -132,7 +134,7 @@ export default function Cart() {
             <p className="work__price num">{formatPrice((totalCents * 1.22) / 100)}</p>
           </div>
           <div className="btn-row btn-row--tight">
-            <Link className="btn btn--ghost btn--sm" to={`/customer/restaurants/${restaurantId}`}>Add more</Link>
+            {restaurant.data && !restaurantUnavailable && <Link className="btn btn--ghost btn--sm" to={`/customer/restaurants/${restaurantId}`}>Add more</Link>}
             <button className="btn btn--ghost btn--sm" type="button" disabled={busy} onClick={() => run(emptyCart)}>Empty cart</button>
           </div>
         </div>
@@ -151,8 +153,11 @@ export default function Cart() {
           </p>
           {user && !address && <p className="small" role="alert">Add a delivery address to your account before ordering.</p>}
           {problem && <p className="small" role="alert">Remove unavailable items to continue.</p>}
+          {restaurantUnavailable && <p className="small" role="alert">This restaurant is no longer available for new orders on Double Double. Empty your cart to order from another restaurant.</p>}
+          {restaurant.error && <ErrorState error={restaurant.error} onRetry={restaurant.reload} />}
+          {restaurant.loading && <Loading>Fetching restaurant details.</Loading>}
           <div className="btn-row">
-            <button className="btn" type="button" onClick={placeOrder} disabled={busy || problem || !address}>
+            <button className="btn" type="button" onClick={placeOrder} disabled={busy || problem || !address || !restaurant.data || restaurantUnavailable}>
               {busy ? 'Working...' : 'Place order'}
             </button>
           </div>
@@ -163,10 +168,10 @@ export default function Cart() {
 
   return (
     <section className="section mode-paper">
-      <title>Cart | Double Double</title>
+      <title>Restaurants | Double Double</title>
       <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
         <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
-          <span className="eyebrow"><b>#1</b>Your cart</span>
+          <span className="eyebrow">Your cart</span>
           <h1 className="h2">{restaurant.data?.name ?? 'Checkout'}</h1>
         </div>
         {error && <ErrorState error={{ message: error }} />}

@@ -13,7 +13,7 @@ export default function RoleSelect() {
       <section className="section mode-field hero-section" id="top">
         <div className="wrap hero hero--compact">
           <div className="hero__copy">
-            <span className="eyebrow"><b>#0</b>Kelowna, BC</span>
+            <span className="eyebrow">Kelowna, BC</span>
             <h1 className="display">Pick your seat.</h1>
             <p className="measure">One kitchen, two ways in. Choose how you are using Double Double today.</p>
           </div>
@@ -23,9 +23,9 @@ export default function RoleSelect() {
       <section className="section mode-paper" id="roles">
         <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
           <div className="grid grid--2">
-            {Object.entries(ROLES).map(([key, role], i) => (
+            {Object.entries(ROLES).map(([key, role]) => (
               <Link className="feature feature--link" to={`/${key}`} key={key}>
-                <span className="eyebrow"><b>#{i + 1}</b>{role.label}</span>
+                <span className="eyebrow">{role.label}</span>
                 <h2 className="h3">{{ customer: 'I am hungry', owner: 'I run a kitchen' }[key]}</h2>
                 <p className="small muted measure">{ABOUT[key][0]}</p>
                 <div className={`plate plate--${ABOUT[key][1]}`} aria-hidden="true" />

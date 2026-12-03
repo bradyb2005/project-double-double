@@ -1,6 +1,7 @@
 // All backend calls go through here. In dev, Vite proxies /api to the FastAPI server.
 const BASE = import.meta.env.VITE_API_URL ?? '/api'
 const TOKEN_KEY = 'double-double-access-token'
+export const SESSION_EXPIRED_EVENT = 'double-double-session-expired'
 
 export class ApiError extends Error {
   constructor(message, status) {
@@ -19,8 +20,8 @@ function detailMessage(body, fallback) {
 
 async function request(path, options) {
   let res
+  const token = getAccessToken()
   try {
-    const token = localStorage.getItem(TOKEN_KEY)
     res = await fetch(`${BASE}${path}`, {
       headers: {
         'Content-Type': 'application/json',
@@ -32,6 +33,9 @@ async function request(path, options) {
     throw new ApiError('Cannot reach the server. Is the backend running?', 0)
   }
   const body = await res.json().catch(() => null)
+  if (res.status === 401 && body?.detail === 'Invalid or expired access token') {
+    expireAccessToken(token)
+  }
   if (res.status >= 500) throw new ApiError('The server hit an error and could not save that. Try again later.', res.status)
   if (!res.ok) throw new ApiError(detailMessage(body, `Request failed (${res.status})`), res.status)
   return body
@@ -86,6 +90,12 @@ export const orderItemSummary = (order) => order.items.map((i) => `${i.quantity}
 export const getAccessToken = () => localStorage.getItem(TOKEN_KEY)
 export const saveAccessToken = (token) => localStorage.setItem(TOKEN_KEY, token)
 export const clearAccessToken = () => localStorage.removeItem(TOKEN_KEY)
+
+export function expireAccessToken(token) {
+  if (!token || getAccessToken() !== token) return
+  clearAccessToken()
+  window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+}
 
 export function getAuthenticatedUserId() {
   const token = getAccessToken()

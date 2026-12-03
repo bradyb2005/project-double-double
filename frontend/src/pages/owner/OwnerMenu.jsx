@@ -22,7 +22,7 @@ function MenuManager({ restaurant }) {
       <title>Menu | Double Double</title>
       <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
         <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
-          <span className="eyebrow"><b>#1</b>{restaurant.name}</span>
+          <span className="eyebrow">{restaurant.name}</span>
           <h1 className="h2">Your menu</h1>
           <div className="btn-row">
             <Link className="btn" to={`/owner/restaurants/${restaurant.id}/menu/new`}>Add menu item</Link>
@@ -35,13 +35,13 @@ function MenuManager({ restaurant }) {
             Customers cannot order until you add something.
           </Empty>
         )}
-        {groups.map(([category, items], g) => (
+        {groups.map(([category, items]) => (
           <div className="stack" style={{ '--stack': 'var(--s-4)' }} key={category}>
-            <h2 className="eyebrow"><b>#{g + 1}</b>{category}</h2>
+            <h2 className="eyebrow">{category}</h2>
             <ul className="work-list">
-              {items.map((item, i) => (
+              {items.map((item) => (
                 <MenuItemRow
-                  key={`${restaurant.id}-${item.id}`} item={item} index={i} category={category}
+                  key={`${restaurant.id}-${item.id}`} item={item} category={category}
                   action={<Link className="link small" to={`/owner/restaurants/${restaurant.id}/menu/${item.id}/edit`} aria-label={`Edit ${item.name}`}>Edit</Link>}
                 />
               ))}

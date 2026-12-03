@@ -19,9 +19,9 @@ export default function Login() {
 
   useEffect(() => {
     if (getAccessToken()) {
-      navigate('/customer/account')
+      navigate('/customer', { replace: true })
     }
-  }, [])
+  }, [navigate])
 
   function fillAccount(account) {
     setEmail(account.email)
@@ -36,7 +36,7 @@ export default function Login() {
     try {
       const response = await loginUser({ email, password })
       saveAccessToken(response.access_token)
-      navigate('/customer/account')
+      navigate('/customer', { replace: true })
     } catch (requestError) {
       setError(requestError.message)
       setBusy(false)
@@ -48,7 +48,7 @@ export default function Login() {
       <title>Sign in | Double Double</title>
       <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
         <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
-          <span className="eyebrow"><b>#1</b>Sign in</span>
+          <span className="eyebrow">Sign in</span>
           <h1 className="h2">Welcome back.</h1>
           <p className="measure">Sign in to view your account and keep ordering without re-entering your details.</p>
         </div>

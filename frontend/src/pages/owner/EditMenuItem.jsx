@@ -37,7 +37,7 @@ export default function EditMenuItem() {
       <title>Edit menu item | Double Double</title>
       <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
         <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
-          <span className="eyebrow"><b>#1</b>Edit menu item</span>
+          <span className="eyebrow">Edit menu item</span>
           <h1 className="h2">{item ? item.name : 'Edit a menu item'}</h1>
         </div>
         {menu.loading && <Loading>Fetching the menu.</Loading>}

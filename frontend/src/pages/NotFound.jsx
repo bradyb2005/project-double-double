@@ -5,7 +5,7 @@ export default function NotFound({ title = 'Page not found', back = false }) {
     <section className="section mode-field">
       <div className="wrap stack" style={{ '--stack': 'var(--s-6)' }}>
         <title>{`${title} | Double Double`}</title>
-        <span className="eyebrow"><b>#404</b>Lost</span>
+        <span className="eyebrow">Not found</span>
         <h1 className="display">{title}</h1>
         <p className="measure">{back ? 'We could not find that.' : 'Nothing lives at this address.'}</p>
         <div className="btn-row"><Link className="btn" to="/">Back to start</Link></div>

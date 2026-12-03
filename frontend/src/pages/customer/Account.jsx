@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useOutletContext } from 'react-router-dom'
 import Field from '../../components/Field'
 import { clearAccessToken, getAuthenticatedUserId, getUser, updateUser } from '../../api'
 import { ErrorState, Loading } from '../../components/States'
@@ -9,6 +9,7 @@ const PROVINCES = ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'ON', 'PE', 'QC', 'SK']
 
 export default function Account() {
   const navigate = useNavigate()
+  const { onUserUpdated, sessionExpired } = useOutletContext()
   const id = getAuthenticatedUserId()
   const [user, setUser] = useState(null)
   const [values, setValues] = useState(EMPTY)
@@ -19,7 +20,7 @@ export default function Account() {
 
   useEffect(() => {
     if (!id) {
-      navigate('/login', { replace: true })
+      if (!sessionExpired) navigate('/login', { replace: true })
       return
     }
     getUser(id).then((data) => {
@@ -30,7 +31,7 @@ export default function Account() {
         province: data.address?.province ?? '', postalcode: data.address?.postalcode ?? '',
       })
     }).catch((requestError) => setError(requestError.message)).finally(() => setLoading(false))
-  }, [id, navigate])
+  }, [id, navigate, sessionExpired])
 
   const bind = (key) => ({ value: values[key], onChange: (e) => setValues({ ...values, [key]: e.target.value }) })
 
@@ -46,6 +47,7 @@ export default function Account() {
         address: { street: values.street.trim(), city: values.city.trim(), province: values.province, postalcode: values.postalcode.trim() },
       })
       setUser(updated)
+      onUserUpdated(updated)
       setSaved(true)
     } catch (requestError) {
       setError(requestError.message)
@@ -68,7 +70,7 @@ export default function Account() {
       <title>My account | Double Double</title>
       <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
         <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
-          <span className="eyebrow"><b>#1</b>My account</span>
+          <span className="eyebrow">My account</span>
           <h1 className="h2">Your details.</h1>
           <p className="measure muted">Keep your personal and delivery details current.</p>
         </div>

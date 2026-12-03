@@ -36,6 +36,8 @@ class CartService:
         restaurant = self.restaurant_repository.get_restaurant_by_id(restaurant_id)
         if restaurant is None:
             raise ValueError("Restaurant not found")
+        if not restaurant.get("is_active", True):
+            raise ValueError(f"Restaurant with ID {restaurant_id} is not active")
         menu_item = next((i for i in restaurant.get("menu", []) if i["id"] == item_id), None)
         if menu_item is None:
             raise ValueError(f"Menu item with ID {item_id} not found in restaurant {restaurant_id}")
@@ -100,6 +102,8 @@ class CartService:
 
         for item in cart.items:
             if item.item_id == item_id:
+                if new_quantity > item.quantity:
+                    self.get_available_menu_item(item.restaurant_id, item.item_id)
                 item.quantity = CartItem(
                     item_id=item.item_id,
                     restaurant_id=item.restaurant_id,
