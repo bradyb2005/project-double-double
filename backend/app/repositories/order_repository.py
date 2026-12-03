@@ -1,7 +1,7 @@
 import json
 import os
 from pathlib import Path
-
+ 
 
 class OrderRepository:
     def __init__(self, file_path=None):
@@ -51,3 +51,14 @@ class OrderRepository:
         orders.append(order)
         self.save_orders(orders)
         return order
+
+    def update_order(self, order_id: int, updated_order: dict):
+        orders = self.get_all_orders()
+
+        for index, order in enumerate(orders):
+            if order.get("id") == order_id:
+                orders[index] = updated_order
+                self.save_orders(orders)
+                return updated_order
+
+        return None

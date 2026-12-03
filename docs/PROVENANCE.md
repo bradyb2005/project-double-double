@@ -1070,3 +1070,24 @@
 - **Influence:** Copilot added an `OrderCreate` schema shared with the existing response schema, used it during checkout, and added a test for invalid order data.
 - **Validation:** `cd backend && ../.venv/bin/python -m pytest tests/services/test_order_service.py tests/routes/test_order_routes.py tests/routes/test_integration_workflow.py tests/repositories/test_order_repository.py -q` passed 69 tests.
 - **PR:** Not yet assigned.
+
+### Entry: Test revisions for order lifecycle
+
+- **Date:** Thursday, Dec 3
+- **Student(s):** @mooz-55
+- **Artifacts:** `backend\tests\services\test_order_service.py`
+- **Label:**
+  - [ ] AI-GENERATED 🤖
+  - [ ] AI-ASSISTED 🤝
+  - [x] AI-REVISED ✍️
+  - [ ] NO-AI ❌
+- **AI Tool Used:**
+  - [ ] Gemini <img src="https://shorturl.at/aT3Bx" width="16" align="top 60%"/>
+  - [x] ChatGPT <img src="https://shorturl.at/BmeCK" width="16" align="top 60%"/>
+  - [ ] Claude <img src="https://shorturl.at/pAFE7" width="16" align="top 60%"/>
+  - [ ] Copilot <img src="https://shorturl.at/P9VwD" width="16" align="top 60%"/>
+  - [ ] Other: ____
+- **Purpose:** Revise written tests regarding order lifecycle so that tests correctly cover scenarios.
+- **Influence:** Askeed ChatGPT to review the tests I had written and check that they accurately test what I expected and understood them to cover. Modified some of the tests I had written to mach better syntax recieved from ChatGPT and joined several tests together so that they iterated over the whole life cycle instead of testing each combination.
+- **Validation:** Manually reviewed and tested each one changed. All tests passed and correctly validated scenarios. 
+- **PR:** #99

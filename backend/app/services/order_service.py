@@ -7,6 +7,7 @@ from app.repositories.restaurant_repository import RestaurantRepository
 from app.repositories.user_repository import UserRepository
 from app.schemas.order import CustomerDetails, OrderCreate
 from app.services.cart_service import CartService
+from app.schemas.order import OrderStatus
 
 CENT = Decimal("0.01")
 
@@ -309,3 +310,40 @@ class OrderService:
         if order is None or order.get("customer_id") != user_id:
             raise ValueError(f"Order with ID {order_id} not found.")
         return order
+
+    def update_order_status(self, order_id: int, new_status: OrderStatus):
+        order = self.order_repository.get_order_by_id(order_id)
+
+        if order is None:
+            raise ValueError("Order not found.")
+
+        allowed_transitions = {
+            OrderStatus.PENDING: [ #pending -> in_progress
+                OrderStatus.IN_PROGRESS,
+                OrderStatus.CANCELLED
+            ],
+            OrderStatus.IN_PROGRESS: [ #in_progress -> delivery_pending
+                OrderStatus.DELIVERY_PENDING,
+                OrderStatus.CANCELLED
+            ],
+            OrderStatus.DELIVERY_PENDING: [ #delivery_pending -> delivering
+                OrderStatus.DELIVERING,
+                OrderStatus.CANCELLED
+            ],
+            OrderStatus.DELIVERING: [ #delivering -> delivered
+                OrderStatus.DELIVERED
+            ],
+            OrderStatus.DELIVERED: [], #no transitions allowed from delivered
+            OrderStatus.CANCELLED: [] #no transitions allowed from cancelled
+        }
+
+        current_status = OrderStatus(order["status"])
+
+        if new_status not in allowed_transitions[current_status]:
+            raise ValueError(
+                f"Invalid status transition: {current_status} to {new_status}"
+            )
+
+        order["status"] = new_status.value
+
+        return self.order_repository.update_order(order_id, order)
