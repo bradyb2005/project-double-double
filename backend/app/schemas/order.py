@@ -3,6 +3,16 @@ from datetime import datetime
 from app.schemas.user import Address
 from pydantic import BaseModel, Field
 
+from enum import Enum
+
+
+class OrderStatus(str, Enum):
+    PENDING = "pending"
+    IN_PROGRESS = "in_progress"
+    DELIVERY_PENDING = "delivery_pending"
+    DELIVERING = "delivering"
+    DELIVERED = "delivered"
+    CANCELLED = "cancelled"
 
 class CustomerDetails(BaseModel):
     firstname: str
@@ -27,7 +37,7 @@ class OrderCreate(BaseModel):
     pst: float = Field(..., ge=0, description="PST (7% of subtotal, BC only)")
     service_charge: float = Field(..., ge=0, description="Service charge (10% of subtotal)")
     total_price: float = Field(..., gt=0, description="Subtotal plus GST, PST and service charge")
-    status: str = "pending"
+    status: OrderStatus = OrderStatus.PENDING
     created_at: datetime
 
 class Order(OrderCreate):

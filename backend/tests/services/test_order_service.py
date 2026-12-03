@@ -9,6 +9,7 @@ from app.services.order_service import (
     OrderService,
     RestaurantAvailability,
 )
+from app.schemas.order import OrderStatus
 
 
 @pytest.fixture
@@ -453,3 +454,124 @@ class TestCustomerOrders:
     def test_get_another_customers_order(self, history_service):
         with pytest.raises(ValueError, match="not found"):
             history_service.get_customer_order(1, 2)
+
+class TestOrderStatus:
+    def test_updates_order_status(self, service):
+        order = {
+            "id": 1,
+            "customer_id": 1,
+            "status": "pending"
+        }
+
+        service.order_repository.get_order_by_id.return_value = order
+        service.order_repository.update_order.return_value = {
+            **order,
+            "status": "in_progress"
+        }
+
+        updated_order = service.update_order_status(
+            1, OrderStatus.IN_PROGRESS
+        )
+
+        assert updated_order["status"] == "in_progress"
+
+        service.order_repository.update_order.assert_called_once()
+
+    def test_rejects_invalid_status_transition(self, service):
+        order = {
+            "id": 1,
+            "customer_id": 1,
+            "status": "pending"
+        }
+
+        service.order_repository.get_order_by_id.return_value = order
+
+        with pytest.raises(ValueError, match="Invalid status transition"):
+            service.update_order_status(1, OrderStatus.DELIVERED)
+
+        service.order_repository.update_order.assert_not_called()
+
+    def test_order_not_found(self, service):
+        service.order_repository.get_order_by_id.return_value = None
+
+        with pytest.raises(ValueError, match="not found"):
+            service.update_order_status(999, OrderStatus.IN_PROGRESS)
+
+        service.order_repository.update_order.assert_not_called()
+
+    @pytest.mark.parametrize("current_status, new_status", [
+        (OrderStatus.PENDING, OrderStatus.IN_PROGRESS),
+        (OrderStatus.IN_PROGRESS, OrderStatus.DELIVERY_PENDING),
+        (OrderStatus.DELIVERY_PENDING, OrderStatus.DELIVERING),
+        (OrderStatus.DELIVERING, OrderStatus.DELIVERED),
+    ])
+    def test_order_can_move_to_next_status(self, service, current_status, new_status):
+        order = {
+            "id": 1,
+            "customer_id": 1,
+            "status": current_status.value
+        }
+        service.order_repository.get_order_by_id.return_value = order
+        service.order_repository.update_order.return_value = order
+
+        service.update_order_status(1, new_status)
+
+        assert order["status"] == new_status.value
+        service.order_repository.update_order.assert_called_once()
+
+    @pytest.mark.parametrize("current_status", [
+        OrderStatus.PENDING,
+        OrderStatus.IN_PROGRESS,
+        OrderStatus.DELIVERY_PENDING,
+    ])
+    def test_order_can_be_cancelled(self, service, current_status):
+        order = {
+            "id": 1,
+            "customer_id": 1,
+            "status": current_status.value
+        }
+        service.order_repository.get_order_by_id.return_value = order
+        service.order_repository.update_order.return_value = order
+
+        service.update_order_status(1, OrderStatus.CANCELLED)
+
+        assert order["status"] == "cancelled"
+        service.order_repository.update_order.assert_called_once()
+
+    @pytest.mark.parametrize("current_status, new_status", [
+        (OrderStatus.IN_PROGRESS, OrderStatus.PENDING),
+        (OrderStatus.DELIVERY_PENDING, OrderStatus.IN_PROGRESS),
+        (OrderStatus.DELIVERING, OrderStatus.DELIVERY_PENDING),
+        (OrderStatus.DELIVERED, OrderStatus.DELIVERING),
+    ])
+    def test_order_cannot_go_backwards(self, service, current_status, new_status):
+        order = {
+            "id": 1,
+            "customer_id": 1,
+            "status": current_status.value
+        }
+        service.order_repository.get_order_by_id.return_value = order
+
+        with pytest.raises(ValueError, match="Invalid status transition"):
+            service.update_order_status(1, new_status)
+
+        service.order_repository.update_order.assert_not_called()
+
+    @pytest.mark.parametrize("current_status", [
+        OrderStatus.DELIVERING,
+        OrderStatus.DELIVERED,
+    ])
+    def test_order_cannot_be_cancelled_after_delivery_starts(
+        self, service, current_status
+    ):
+        order = {
+            "id": 1,
+            "customer_id": 1,
+            "status": current_status.value
+        }
+        service.order_repository.get_order_by_id.return_value = order
+
+        with pytest.raises(ValueError, match="Invalid status transition"):
+            service.update_order_status(1, OrderStatus.CANCELLED)
+
+        service.order_repository.update_order.assert_not_called()

@@ -121,3 +121,29 @@ class TestCreateOrder:
         order = repository.create_order({"customer_id": 1, "status": "pending"})
 
         assert order["id"] == 8
+
+class TestUpdateOrder:
+    def test_update_order_changes_status(self, order_repository):
+        updated_order = {
+            "id": 2,
+            "customer_id": 2,
+            "restaurant_id": 2,
+            "total_price": 12.50,
+            "status": "in_progress"
+        }
+
+        result = order_repository.update_order(2, updated_order)
+
+        assert result == updated_order
+        assert order_repository.get_order_by_id(2)["status"] == "in_progress"
+
+    def test_update_order_returns_none_for_unknown_order(self, order_repository):
+        updated_order = {
+            "id": 999,
+            "customer_id": 1,
+            "status": "in_progress"
+        }
+
+        result = order_repository.update_order(999, updated_order)
+
+        assert result is None
