@@ -78,8 +78,7 @@ export default function RestaurantDetail() {
               </div>
               {photo && (
                 <figure className="restaurant-summary__photo">
-                  <div className={`duo photo-natural${photo.startsWith('/logos/') ? ' restaurant-logo' : ''}`}><img src={photo} alt="" width="900" height="675" /></div>
-                  <figcaption className="micro"><Link className="link" to="/credits">{photo.startsWith('/logos/') ? 'Logo' : 'Photo'} credit</Link></figcaption>
+                  <div className={`duo photo-natural restaurant-logo--large${photo.startsWith('/logos/') ? ' restaurant-logo' : ''}`}><img src={photo} alt="" width="900" height="675" /></div>
                 </figure>
               )}
             </div>

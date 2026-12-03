@@ -9,8 +9,12 @@
 .restaurant-summary-section { padding-block: var(--s-6); }
 .restaurant-summary { display: flex; justify-content: space-between; align-items: start; gap: var(--s-5); }
 .restaurant-summary__details { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); }
-.restaurant-summary__photo { flex: 0 0 var(--s-9); }
+.restaurant-summary__photo { flex: 0 0 220px; }
 .restaurant-summary__photo figcaption { margin-top: var(--s-1); }
+.restaurant-summary .h3 { font-size: 2.5rem; margin-bottom: var(--s-3); }
+.restaurant-summary .micro { font-size: 0.95rem; }
+.restaurant-summary .restaurant-summary__details > div { gap: var(--s-2); display: flex; flex-direction: column; }
+.restaurant-summary .restaurant-summary__details dd { font-size: 1.15rem; }
 .restaurant-menu-section { padding-block: var(--s-6) var(--s-8); }
 .form-narrow { max-width: 560px; }
 .field__row { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); }
@@ -21,6 +25,7 @@
 .duo.photo-natural img { filter: none; }
 .duo.restaurant-logo img { object-fit: contain; }
 .duo.restaurant-logo img[src="/logos/halfmoon.png"], .credits__thumbnail[src="/logos/halfmoon.png"] { background: var(--ink); }
+.duo.restaurant-logo--large { aspect-ratio: 1; min-height: 220px; width: auto; max-width: 220px; }
 .duo.photo-natural::before, .duo.photo-natural::after { display: none; }
 .work .photo-natural img[src^="/food/steves-"] { object-fit: contain; }
 .hero--compact { min-height: 0; }
