@@ -43,9 +43,9 @@ def get_current_user(
 
 current_user_dependency = Depends(get_current_user)
 
-def require_role(required_role: str):
+def require_any_role(*allowed_roles: str):
     def role_dependency(current_user=current_user_dependency):
-        if current_user.get("role") != required_role:
+        if current_user.get("role") not in allowed_roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You do not have permission to access this resource",
@@ -53,6 +53,9 @@ def require_role(required_role: str):
         return current_user
 
     return role_dependency
+
+def require_role(required_role: str):
+    return require_any_role(required_role)
 
 def require_same_user(user_id: int, current_user=current_user_dependency):
     if current_user.get("id") != user_id:
