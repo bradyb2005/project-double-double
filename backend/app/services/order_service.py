@@ -286,7 +286,7 @@ class OrderService:
             pst=totals["pst"],
             service_charge=totals["service_charge"],
             total_price=totals["total_price"],
-            status="pending",
+            status=OrderStatus.PENDING,
             created_at=datetime.now(UTC),
         )
 
