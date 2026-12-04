@@ -25,11 +25,13 @@ const ITEM_PHOTO = {
 const RESTAURANT_PHOTO = {
   "steve's poké bar": 'steves-logo',
   'halfmoon pizzeria': 'halfmoon-logo',
+  'bna burger': 'bna-logo',
   'specialty bakery': 'specialty-kelownut',
 }
 
 const lookup = (table, name) => photos[table[name?.trim().toLowerCase()]]?.src ?? null
 
 export const itemPhoto = (item) => item.image || lookup(ITEM_PHOTO, item.name)
-export const restaurantPhoto = (r) => lookup(RESTAURANT_PHOTO, r.name)
+// A restaurant's own uploaded logo wins; the name table is the fallback.
+export const restaurantPhoto = (r) => r.logo || lookup(RESTAURANT_PHOTO, r.name)
 export const allPhotos = Object.values(photos)
