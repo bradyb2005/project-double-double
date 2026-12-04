@@ -1,63 +1,6 @@
-import json
-
 import pytest
-from app.repositories.order_repository import OrderRepository
 from app.services.report_service import ReportService
 
-
-@pytest.fixture
-def report_orders():
-    return [
-        {
-            "id": 1,
-            "restaurant_id": 1,
-            "status": "pending",
-            "subtotal": 24.48,
-            "total_price": 29.38,
-            "items": [
-                {"item_id": 1, "name": "Test Soup", "price": 5.99, "quantity": 2},
-                {"item_id": 2, "name": "Test Pasta", "price": 12.50, "quantity": 1},
-            ],
-        },
-        {
-            "id": 2,
-            "restaurant_id": 1,
-            "status": "delivered",
-            "total_price": 15.00,
-            "items": [
-                {"item_id": 2, "name": "Test Pasta", "price": 12.50, "quantity": 1},
-            ],
-        },
-        {
-            "id": 3,
-            "restaurant_id": 1,
-            "status": "cancelled",
-            "subtotal": 59.90,
-            "total_price": 71.88,
-            "items": [
-                {"item_id": 1, "name": "Test Soup", "price": 5.99, "quantity": 10},
-            ],
-        },
-        {
-            "id": 4,
-            "restaurant_id": 2,
-            "status": "in_progress",
-            "total_price": 0.36,
-            "items": [
-                {"item_id": 1, "name": "Taco", "price": 0.1, "quantity": 1},
-                {"item_id": 2, "name": "burrito", "price": 0.2, "quantity": 1},
-            ],
-        },
-    ]
-
-@pytest.fixture
-def report_service(tmp_path, report_orders, restaurant_repository):
-    orders_file = tmp_path / "orders.json"
-    orders_file.write_text(json.dumps(report_orders))
-    return ReportService(
-        order_repository=OrderRepository(file_path=orders_file),
-        restaurant_repository=restaurant_repository,
-    )
 
 class TestScopeFor:
     def test_admin_sees_all_restaurants(self):

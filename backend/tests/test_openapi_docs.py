@@ -35,6 +35,9 @@ class TestOpenApiSchema:
             ("POST", "/restaurants/{restaurant_id}/menu"): "400",
             ("PUT", "/restaurants/{restaurant_id}/menu/{item_id}"): "400",
             ("PUT", "/restaurants/update/{restaurant_id}"): "404",
+            ("GET", "/reports/revenue"): "403",
+            ("GET", "/reports/popular-items"): "403",
+            ("GET", "/reports/order-status"): "404",
         }
         documented = {(method, path): op for method, path, op in operations()}
         for key, status_code in expected.items():
