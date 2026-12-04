@@ -140,3 +140,16 @@ class TestDriverValidation:
     def test_inactive_driver_raises(self, driver_service):
         with pytest.raises(ValueError, match="not active"):
             driver_service.get_available_deliveries(13)
+            
+class TestDeliveryHistory:
+    def test_history_only_contains_this_drivers_delivered_orders(self, driver_service):
+        ids = [order["id"] for order in driver_service.get_delivery_history(10)]
+        assert ids == [7]
+
+    def test_history_is_empty_for_driver_with_no_deliveries(self, driver_service):
+        assert driver_service.get_delivery_history(11) == []
+
+    def test_completed_delivery_appears_in_history(self, driver_service):
+        driver_service.complete_delivery(10, 5)
+        ids = [order["id"] for order in driver_service.get_delivery_history(10)]
+        assert ids == [7, 5]
