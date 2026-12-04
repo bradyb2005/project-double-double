@@ -1111,4 +1111,4 @@
 - **Purpose:** Issue #96 requires read-only report views for restaurant and admin accounts: revenue, most-ordered menu items and order counts by status.
 - **Influence:** Generated the report API functions, a shared `Reports` component with the three report sections, a `RequireRole` gate that only shows a page to the matching account type, an owner Reports page for the signed-in restaurant, an admin Reports page with an "All restaurants" or single-restaurant picker, an Admin role with its own navigation, and links to the reports from the account page.
 - **Validation:** `npm run lint` and `npm run build` pass. Ran the app with sample orders and checked the admin page for all restaurants and for one restaurant, the restaurant account's page, the account page links, and the signed-out, customer and wrong-role states in headless Chrome at desktop width, with no console errors.
-- **PR:** Not yet assigned.
+- **PR:** #103
