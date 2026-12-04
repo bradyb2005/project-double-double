@@ -1,12 +1,15 @@
 from app.core.dependencies import require_role
+from app.routes.orders import get_order_service
 from app.routes.users import get_user_service
 from app.schemas.error import ErrorResponse
+from app.schemas.order import Order, OrderStatusUpdate
 from app.schemas.user import (
     AdminUserUpdate,
     RestaurantOwnerAssign,
     RestaurantOwnerResponse,
     UserResponse,
 )
+from app.services.order_service import OrderNotFoundError, OrderService
 from app.services.restaurant_service import RestaurantService
 from app.services.user_service import UserNotFoundError, UserService
 from fastapi import APIRouter, Depends, HTTPException, Path, status
@@ -19,6 +22,8 @@ RestaurantId = Path(description="ID of the restaurant")
 admin_role_dependency = Depends(require_role("admin"))
 user_service_dependency = Depends(get_user_service)
 restaurant_service_dependency = Depends(RestaurantService)
+order_service_dependency = Depends(get_order_service)
+OrderId = Path(description="ID of the order")
 
 ADMIN_ERRORS = {
     status.HTTP_400_BAD_REQUEST: {"model": ErrorResponse, "description": "The change is not allowed"},
@@ -88,3 +93,32 @@ def assign_restaurant_owner(
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     return {"restaurant_id": restaurant_id, "owner_id": owner_id}
+
+
+@router.put(
+    "/orders/{order_id}/status",
+    summary="Update an order's status (admin)",
+    description=(
+        "Moves an order to its next status: pending to in_progress or cancelled, in_progress to "
+        "delivery_pending or cancelled, delivery_pending to cancelled, and delivering to delivered. "
+        "Only a driver can move an order to delivering, by accepting it. Delivered and cancelled orders are final."
+    ),
+    status_code=status.HTTP_200_OK,
+    response_model=Order,
+    responses={
+        **ADMIN_ERRORS,
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse, "description": "Order not found"},
+    },
+)
+def admin_update_order_status(
+    update: OrderStatusUpdate,
+    order_id: int = OrderId,
+    current_user=admin_role_dependency,
+    order_service: OrderService = order_service_dependency,
+):
+    try:
+        return order_service.admin_update_order_status(order_id, update.status)
+    except OrderNotFoundError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))

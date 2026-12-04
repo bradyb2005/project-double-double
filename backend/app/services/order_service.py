@@ -18,6 +18,10 @@ def money(value):
     )
 
 
+
+class OrderNotFoundError(ValueError):
+    """Raised when an order ID does not match any order."""
+
 class RestaurantAvailability:
     @staticmethod
     def parse_clock(value):
@@ -348,11 +352,18 @@ class OrderService:
             reverse=True,
         )
 
+    def admin_update_order_status(self, order_id: int, new_status: OrderStatus):
+        """Moves an order one step along its lifecycle for an admin. Picking up an
+        order (delivering) stays a driver action, so the order always has a driver."""
+        if new_status == OrderStatus.DELIVERING:
+            raise ValueError("Only a driver can pick up an order for delivery.")
+        return self.update_order_status(order_id, new_status)
+
     def update_order_status(self, order_id: int, new_status: OrderStatus):
         order = self.order_repository.get_order_by_id(order_id)
 
         if order is None:
-            raise ValueError("Order not found.")
+            raise OrderNotFoundError("Order not found.")
 
         allowed_transitions = {
             OrderStatus.PENDING: [ #pending -> in_progress

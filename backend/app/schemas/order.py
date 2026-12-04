@@ -51,3 +51,7 @@ class DriverDelivery(BaseModel):
     status: OrderStatus
     driver_id: int | None = None
     created_at: datetime
+
+class OrderStatusUpdate(BaseModel):
+    """Schema for an admin changing an order's status."""
+    status: OrderStatus = Field(description="The order's new status")
