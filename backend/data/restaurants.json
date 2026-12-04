@@ -1,295 +1,295 @@
 [
-  {
-    "id": 2,
-    "name": "Steve's Poké Bar",
-    "cuisine": "Poké",
-    "phone": "778-484-7653",
-    "rating": 0.0,
-    "address": "2-1945 Dilworth Dr",
-    "postalcode": "V1Y0M2",
-    "location": {
-      "city": "Kelowna",
-      "province": "BC"
+    {
+        "id": 1,
+        "name": "Steve's Pok\u00e9 Bar",
+        "cuisine": "Pok\u00e9",
+        "phone": "778-484-7653",
+        "rating": 0.0,
+        "address": "2-1945 Dilworth Dr",
+        "postalcode": "V1Y0M2",
+        "location": {
+            "city": "Kelowna",
+            "province": "BC"
+        },
+        "menu": [
+            {
+                "category": "Signature Bowls",
+                "items": [
+                    {
+                        "id": 6,
+                        "name": "Shoyu a Good Time",
+                        "description": "Shoyu ahi tuna over rice with corn, edamame, imitation crab, wakame, pickled ginger, sesame and shoyu sauce.",
+                        "price": 23.05,
+                        "category": "Signature Bowls",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 7,
+                        "name": "California Dreamin'",
+                        "description": "Shoyu salmon over rice with corn, edamame, imitation crab, wakame, pickled ginger, sesame and shoyu sauce.",
+                        "price": 23.05,
+                        "category": "Signature Bowls",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 10,
+                        "name": "Spicy Musubi Bowl",
+                        "description": "Shoyu Spam over rice with corn, edamame, imitation crab, pineapple, pickled ginger, seaweed, sesame, shoyu and spicy mayo.",
+                        "price": 23.05,
+                        "category": "Signature Bowls",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 9,
+                        "name": "No Swimmin'",
+                        "description": "Shoyu tofu and avocado over rice with corn, edamame, imitation crab, wakame, pickled ginger, sesame and shoyu sauce.",
+                        "price": 23.05,
+                        "category": "Signature Bowls",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 8,
+                        "name": "Toona Spicy",
+                        "description": "Spicy mayo ahi tuna over rice with corn, edamame, imitation crab, wakame, pickled ginger and sesame.",
+                        "price": 23.05,
+                        "category": "Signature Bowls",
+                        "image": "",
+                        "availability": true
+                    }
+                ]
+            },
+            {
+                "category": "Drinks",
+                "items": [
+                    {
+                        "id": 12,
+                        "name": "Steve's Hawaii Fruit Tea",
+                        "description": "Jasmine green tea with pineapple, orange and grapefruit flavours. 20 oz.",
+                        "price": 6.1,
+                        "category": "Drinks",
+                        "image": "",
+                        "availability": true
+                    }
+                ]
+            },
+            {
+                "category": "Sides",
+                "items": [
+                    {
+                        "id": 11,
+                        "name": "Steve's Snacker",
+                        "description": "Limited-time spicy ahi tuna tartare on ponzu rice, topped with seaweed, green onion and spicy mayo.",
+                        "price": 7.0,
+                        "category": "Sides",
+                        "image": "",
+                        "availability": true
+                    }
+                ]
+            }
+        ],
+        "logo": "/logos/steves-poke-bar.jpg"
     },
-    "menu": [
-      {
-        "category": "Signature Bowls",
-        "items": [
-          {
-            "id": 6,
-            "name": "Shoyu a Good Time",
-            "description": "Shoyu ahi tuna over rice with corn, edamame, imitation crab, wakame, pickled ginger, sesame and shoyu sauce.",
-            "price": 23.05,
-            "category": "Signature Bowls",
-            "image": "",
-            "availability": true
-          },
-          {
-            "id": 7,
-            "name": "California Dreamin'",
-            "description": "Shoyu salmon over rice with corn, edamame, imitation crab, wakame, pickled ginger, sesame and shoyu sauce.",
-            "price": 23.05,
-            "category": "Signature Bowls",
-            "image": "",
-            "availability": true
-          },
-          {
-            "id": 10,
-            "name": "Spicy Musubi Bowl",
-            "description": "Shoyu Spam over rice with corn, edamame, imitation crab, pineapple, pickled ginger, seaweed, sesame, shoyu and spicy mayo.",
-            "price": 23.05,
-            "category": "Signature Bowls",
-            "image": "",
-            "availability": true
-          },
-          {
-            "id": 9,
-            "name": "No Swimmin'",
-            "description": "Shoyu tofu and avocado over rice with corn, edamame, imitation crab, wakame, pickled ginger, sesame and shoyu sauce.",
-            "price": 23.05,
-            "category": "Signature Bowls",
-            "image": "",
-            "availability": true
-          },
-          {
-            "id": 8,
-            "name": "Toona Spicy",
-            "description": "Spicy mayo ahi tuna over rice with corn, edamame, imitation crab, wakame, pickled ginger and sesame.",
-            "price": 23.05,
-            "category": "Signature Bowls",
-            "image": "",
-            "availability": true
-          }
-        ]
-      },
-      {
-        "category": "Drinks",
-        "items": [
-          {
-            "id": 12,
-            "name": "Steve's Hawaii Fruit Tea",
-            "description": "Jasmine green tea with pineapple, orange and grapefruit flavours. 20 oz.",
-            "price": 6.1,
-            "category": "Drinks",
-            "image": "",
-            "availability": true
-          }
-        ]
-      },
-      {
-        "category": "Sides",
-        "items": [
-          {
-            "id": 11,
-            "name": "Steve's Snacker",
-            "description": "Limited-time spicy ahi tuna tartare on ponzu rice, topped with seaweed, green onion and spicy mayo.",
-            "price": 7.0,
-            "category": "Sides",
-            "image": "",
-            "availability": true
-          }
-        ]
-      }
-    ],
-    "logo": "/logos/steves-poke-bar.jpg"
-  },
-  {
-    "id": 4,
-    "name": "Halfmoon Pizzeria",
-    "cuisine": "Pizza",
-    "phone": "778-484-6999",
-    "rating": 0.0,
-    "address": "5-538 Yates Rd",
-    "postalcode": "V1V2V1",
-    "location": {
-      "city": "Kelowna",
-      "province": "BC"
+    {
+        "id": 2,
+        "name": "Halfmoon Pizzeria",
+        "cuisine": "Pizza",
+        "phone": "778-484-6999",
+        "rating": 0.0,
+        "address": "5-538 Yates Rd",
+        "postalcode": "V1V2V1",
+        "location": {
+            "city": "Kelowna",
+            "province": "BC"
+        },
+        "menu": [
+            {
+                "category": "Pizza",
+                "items": [
+                    {
+                        "id": 1,
+                        "name": "Pepperoni Pizza (10 inch)",
+                        "description": "Tomato sauce, mozzarella and pepperoni.",
+                        "price": 17.0,
+                        "category": "Pizza",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 2,
+                        "name": "Meat Lover (10 inch)",
+                        "description": "Tomato sauce, ham, pepperoni, Italian sausage, bacon and beef.",
+                        "price": 17.0,
+                        "category": "Pizza",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 3,
+                        "name": "Vegetarian (10 inch)",
+                        "description": "Tomato sauce, onions, green peppers, mushrooms, tomatoes, olives and pineapple.",
+                        "price": 17.0,
+                        "category": "Pizza",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 4,
+                        "name": "Halfmoon House Special (10 inch)",
+                        "description": "Tomato sauce, salami, pepperoni, onions, green peppers, beef and mushrooms.",
+                        "price": 17.0,
+                        "category": "Pizza",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 5,
+                        "name": "Everything Pizza (10 inch)",
+                        "description": "Tomato sauce, ham, pepperoni, salami, beef, bacon, mushrooms, green peppers, olives, pineapple, tomatoes and onions.",
+                        "price": 19.0,
+                        "category": "Pizza",
+                        "image": "",
+                        "availability": true
+                    }
+                ]
+            }
+        ],
+        "logo": "/logos/halfmoon.png"
     },
-    "menu": [
-      {
-        "category": "Pizza",
-        "items": [
-          {
-            "id": 1,
-            "name": "Pepperoni Pizza (10 inch)",
-            "description": "Tomato sauce, mozzarella and pepperoni.",
-            "price": 17.0,
-            "category": "Pizza",
-            "image": "",
-            "availability": true
-          },
-          {
-            "id": 2,
-            "name": "Meat Lover (10 inch)",
-            "description": "Tomato sauce, ham, pepperoni, Italian sausage, bacon and beef.",
-            "price": 17.0,
-            "category": "Pizza",
-            "image": "",
-            "availability": true
-          },
-          {
-            "id": 3,
-            "name": "Vegetarian (10 inch)",
-            "description": "Tomato sauce, onions, green peppers, mushrooms, tomatoes, olives and pineapple.",
-            "price": 17.0,
-            "category": "Pizza",
-            "image": "",
-            "availability": true
-          },
-          {
-            "id": 4,
-            "name": "Halfmoon House Special (10 inch)",
-            "description": "Tomato sauce, salami, pepperoni, onions, green peppers, beef and mushrooms.",
-            "price": 17.0,
-            "category": "Pizza",
-            "image": "",
-            "availability": true
-          },
-          {
-            "id": 5,
-            "name": "Everything Pizza (10 inch)",
-            "description": "Tomato sauce, ham, pepperoni, salami, beef, bacon, mushrooms, green peppers, olives, pineapple, tomatoes and onions.",
-            "price": 19.0,
-            "category": "Pizza",
-            "image": "",
-            "availability": true
-          }
+    {
+        "id": 3,
+        "name": "Specialty Bakery",
+        "cuisine": "Bakery",
+        "phone": "250-765-5822",
+        "rating": 0.0,
+        "address": "833 Finns Rd",
+        "postalcode": "V1X5B8",
+        "location": {
+            "city": "Kelowna",
+            "province": "BC"
+        },
+        "menu": [
+            {
+                "category": "Pastries",
+                "items": [
+                    {
+                        "id": 1,
+                        "name": "Kelownut",
+                        "description": "A glazed croissant-style doughnut filled with vanilla cream.",
+                        "price": 4.49,
+                        "category": "Pastries",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 2,
+                        "name": "Glazed Donut",
+                        "description": "A freshly baked glazed doughnut.",
+                        "price": 2.49,
+                        "category": "Pastries",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 3,
+                        "name": "Cinnamon Bun",
+                        "description": "A cinnamon bun finished with a sweet glaze.",
+                        "price": 4.99,
+                        "category": "Pastries",
+                        "image": "",
+                        "availability": true
+                    }
+                ]
+            },
+            {
+                "category": "Cakes and Bars",
+                "items": [
+                    {
+                        "id": 4,
+                        "name": "Carrot Cake",
+                        "description": "A slice of carrot cake.",
+                        "price": 6.99,
+                        "category": "Cakes and Bars",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 5,
+                        "name": "Nanaimo Bar",
+                        "description": "A chocolate and cookie crumb base with vanilla filling and chocolate glaze.",
+                        "price": 3.99,
+                        "category": "Cakes and Bars",
+                        "image": "",
+                        "availability": true
+                    }
+                ]
+            }
         ]
-      }
-    ],
-    "logo": "/logos/halfmoon.png"
-  },
-  {
-    "id": 5,
-    "name": "Specialty Bakery",
-    "cuisine": "Bakery",
-    "phone": "250-765-5822",
-    "rating": 0.0,
-    "address": "833 Finns Rd",
-    "postalcode": "V1X5B8",
-    "location": {
-      "city": "Kelowna",
-      "province": "BC"
     },
-    "menu": [
-      {
-        "category": "Pastries",
-        "items": [
-          {
-            "id": 17,
-            "name": "Kelownut",
-            "description": "A glazed croissant-style doughnut filled with vanilla cream.",
-            "price": 4.49,
-            "category": "Pastries",
-            "image": "",
-            "availability": true
-          },
-          {
-            "id": 18,
-            "name": "Glazed Donut",
-            "description": "A freshly baked glazed doughnut.",
-            "price": 2.49,
-            "category": "Pastries",
-            "image": "",
-            "availability": true
-          },
-          {
-            "id": 19,
-            "name": "Cinnamon Bun",
-            "description": "A cinnamon bun finished with a sweet glaze.",
-            "price": 4.99,
-            "category": "Pastries",
-            "image": "",
-            "availability": true
-          }
+    {
+        "id": 4,
+        "name": "BNA Burger",
+        "cuisine": "Burgers",
+        "phone": "250-555-0100",
+        "rating": 0.0,
+        "address": "2850 Harvey Ave",
+        "postalcode": "V1Y2C4",
+        "location": {
+            "city": "Kelowna",
+            "province": "BC"
+        },
+        "is_active": true,
+        "logo": "/logos/bna-burger.jpg",
+        "menu": [
+            {
+                "category": "Signature Burgers",
+                "items": [
+                    {
+                        "id": 13,
+                        "name": "Smash Burgers",
+                        "description": "Classic smash-style burger with thin, crispy edges and juicy center.",
+                        "price": 12.99,
+                        "category": "Signature Burgers",
+                        "image": "/food/smash-burgers.avif",
+                        "availability": true
+                    },
+                    {
+                        "id": 14,
+                        "name": "Chicken Supreme",
+                        "description": "Crispy fried chicken breast with cheese, lettuce, tomato and special sauce.",
+                        "price": 17.99,
+                        "category": "Signature Burgers",
+                        "image": "/food/chicken-supreme.avif",
+                        "availability": true
+                    }
+                ]
+            },
+            {
+                "category": "Sides",
+                "items": [
+                    {
+                        "id": 15,
+                        "name": "Fries",
+                        "description": "Hand-cut fries, perfectly seasoned and fried to golden perfection.",
+                        "price": 5.99,
+                        "category": "Sides",
+                        "image": "/food/fries.avif",
+                        "availability": true
+                    },
+                    {
+                        "id": 16,
+                        "name": "Chicken Strips",
+                        "description": "Golden, crispy chicken strips with choice of dipping sauce.",
+                        "price": 13.99,
+                        "category": "Sides",
+                        "image": "/food/chicken-strips.avif",
+                        "availability": true
+                    }
+                ]
+            }
         ]
-      },
-      {
-        "category": "Cakes and Bars",
-        "items": [
-          {
-            "id": 20,
-            "name": "Carrot Cake",
-            "description": "A slice of carrot cake.",
-            "price": 6.99,
-            "category": "Cakes and Bars",
-            "image": "",
-            "availability": true
-          },
-          {
-            "id": 21,
-            "name": "Nanaimo Bar",
-            "description": "A chocolate and cookie crumb base with vanilla filling and chocolate glaze.",
-            "price": 3.99,
-            "category": "Cakes and Bars",
-            "image": "",
-            "availability": true
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": 6,
-    "name": "BNA Burger",
-    "cuisine": "Burgers",
-    "phone": "250-555-0100",
-    "rating": 0.0,
-    "address": "2850 Harvey Ave",
-    "postalcode": "V1Y2C4",
-    "location": {
-      "city": "Kelowna",
-      "province": "BC"
-    },
-    "is_active": true,
-    "logo": "/logos/bna-burger.jpg",
-    "menu": [
-      {
-        "category": "Signature Burgers",
-        "items": [
-          {
-            "id": 13,
-            "name": "Smash Burgers",
-            "description": "Classic smash-style burger with thin, crispy edges and juicy center.",
-            "price": 12.99,
-            "category": "Signature Burgers",
-            "image": "/food/smash-burgers.avif",
-            "availability": true
-          },
-          {
-            "id": 14,
-            "name": "Chicken Supreme",
-            "description": "Crispy fried chicken breast with cheese, lettuce, tomato and special sauce.",
-            "price": 17.99,
-            "category": "Signature Burgers",
-            "image": "/food/chicken-supreme.avif",
-            "availability": true
-          }
-        ]
-      },
-      {
-        "category": "Sides",
-        "items": [
-          {
-            "id": 15,
-            "name": "Fries",
-            "description": "Hand-cut fries, perfectly seasoned and fried to golden perfection.",
-            "price": 5.99,
-            "category": "Sides",
-            "image": "/food/fries.avif",
-            "availability": true
-          },
-          {
-            "id": 16,
-            "name": "Chicken Strips",
-            "description": "Golden, crispy chicken strips with choice of dipping sauce.",
-            "price": 13.99,
-            "category": "Sides",
-            "image": "/food/chicken-strips.avif",
-            "availability": true
-          }
-        ]
-      }
-    ]
-  }
+    }
 ]
