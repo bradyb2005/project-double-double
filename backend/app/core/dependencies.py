@@ -99,3 +99,16 @@ def require_restaurant_owner(restaurant_id: int, current_user=current_user_depen
         status_code=status.HTTP_403_FORBIDDEN,
         detail="Only restaurant owners can manage restaurants",
     )
+
+def require_driver_self(user_id: int, current_user=current_user_dependency):
+    if current_user.get("role") != "driver":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only drivers can access deliveries",
+        )
+    if current_user.get("id") != user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only access your own deliveries",
+        )
+    return current_user

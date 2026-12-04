@@ -1,4 +1,4 @@
-from app.core.dependencies import current_user_dependency
+from app.core.dependencies import current_user_dependency, require_driver_self
 from app.schemas.error import ErrorResponse
 from app.schemas.order import DriverDelivery
 from app.services.driver_service import DriverService
@@ -15,22 +15,6 @@ def get_driver_service() -> DriverService:
 
 
 driver_service_dependency = Depends(get_driver_service)
-
-
-def require_driver_self(user_id: int = DriverId, current_user=current_user_dependency):
-    if current_user.get("id") != user_id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You can only access your own deliveries",
-        )
-    if current_user.get("role") != "driver":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only drivers can access deliveries",
-        )
-    return current_user
-
-
 driver_dependency = Depends(require_driver_self)
 
 COMMON_RESPONSES = {
