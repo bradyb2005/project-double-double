@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Field from '../../components/Field'
 import { clearAccessToken, getAuthenticatedUserId, getUser, updateUser } from '../../api'
 import { ErrorState, Loading } from '../../components/States'
@@ -97,6 +97,8 @@ export default function Account() {
           {saved && <p className="small" role="status">Your details are saved.</p>}
           {error && <p className="small" role="alert">{error}</p>}
         </form>
+        {user?.role === 'admin' && <Link className="btn btn--ghost" to="/admin">Open admin reports</Link>}
+        {user?.role === 'restaurant' && <Link className="btn btn--ghost" to="/owner/reports">Open restaurant reports</Link>}
         <p className="small muted">Member since {user?.created_at ? new Date(user.created_at).toLocaleDateString() : 'today'}.</p>
       </div>
     </section>
