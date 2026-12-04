@@ -1,4 +1,4 @@
-from app.core.dependencies import current_user_dependency, require_driver_self
+from app.core.dependencies import require_driver_self
 from app.schemas.error import ErrorResponse
 from app.schemas.order import DriverDelivery
 from app.services.driver_service import DriverService
