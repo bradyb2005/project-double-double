@@ -171,3 +171,27 @@
   color: var(--fg-1);
   margin-bottom: var(--s-1);
 }
+
+/* ---- Admin theme: gold. Paper text fails contrast on a light gold field,
+   so this preset flips to ink text on gold and ink-on-gold buttons. ---- */
+[data-hue="gold"] {
+  --hue: 84; --chroma: 0.165; --field-l: 0.81; --fg2-mix: 90%;
+  --ink: oklch(0.26 0.045 70);
+}
+[data-hue="gold"] .mode-field,
+[data-hue="gold"] [data-art="full"] .art-footer {
+  --fg: var(--ink);
+  --fg-2: color-mix(in oklch, var(--ink) 82%, var(--field));
+  --line: color-mix(in oklch, var(--ink) 40%, var(--field));
+  --btn-bg: var(--ink);
+  --btn-fg: var(--paper);
+  --btn-bg-hover: color-mix(in oklch, var(--ink) 84%, var(--field));
+  --plate-fg: var(--ink);
+}
+[data-hue="gold"] .mode-paper {
+  --btn-fg: var(--ink);
+  --btn-bg-hover: color-mix(in oklch, var(--field) 82%, var(--ink));
+  --plate-fg: var(--ink);
+}
+[data-hue="gold"] .menu-panel { color: var(--ink); }
+[data-hue="gold"] ::selection { background: var(--ink); color: var(--field); }

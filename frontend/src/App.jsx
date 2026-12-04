@@ -19,6 +19,8 @@ import AddMenuItem from './pages/owner/AddMenuItem'
 import EditMenuItem from './pages/owner/EditMenuItem'
 import OwnerReports from './pages/owner/OwnerReports'
 import AdminReports from './pages/admin/AdminReports'
+import AdminOrders from './pages/admin/AdminOrders'
+import AdminUsers from './pages/admin/AdminUsers'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Account from './pages/customer/Account'
@@ -51,6 +53,9 @@ export default function App() {
         <Route path="owner/reports" element={<OwnerReports />} />
 
         <Route path="admin" element={<AdminReports />} />
+        <Route path="admin/orders" element={<AdminOrders />} />
+        <Route path="admin/users" element={<AdminUsers />} />
+        <Route path="admin/account" element={<Account />} />
 
 
         <Route path="credits" element={<Credits />} />
