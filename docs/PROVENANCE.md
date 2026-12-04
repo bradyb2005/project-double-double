@@ -1132,4 +1132,4 @@
 - **Purpose:** Issue #92 adds a driver role and a service that lets drivers view available deliveries, accept an order and complete their own deliveries. The driver frontend (#93) needs HTTP endpoints for this.
 - **Influence:** Assisted the `DRIVER` role, the `driver_id` field on orders, `DriverService` (available deliveries, history, accept, complete), the `DriverDelivery` response schema, the four delivery routes and the service and route tests. A driver only sees delivery-pending orders and their own deliveries, and responses never include customer details, items or prices. 
 - **Validation:** Ran `python -m pytest`, and all tests pass.
-- **PR:** #
+- **PR:** #109
