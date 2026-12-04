@@ -80,6 +80,7 @@ export default function Login() {
           <p className="measure">Sign in to view your account and keep ordering without re-entering your details.</p>
         </div>
         {location.state?.registered && <p className="note" role="status">Account created. Sign in to continue.</p>}
+        {location.state?.deactivated && <p className="note" role="status">Your account is deactivated and you have been signed out. Contact an admin to reactivate it.</p>}
         <form className="stack form-narrow" style={{ '--stack': 'var(--s-5)' }} onSubmit={submit} noValidate>
           <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <Field label="Password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />

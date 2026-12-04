@@ -63,6 +63,8 @@ export const getUser = (id) => request(`/users/${id}`)
 export const getUsers = () => request('/users')
 export const updateUser = (id, data) =>
   request(`/users/${id}`, { method: 'PUT', body: JSON.stringify(data) })
+// Deactivates the signed-in user's own account. Only an admin can reactivate it.
+export const deactivateUser = (id) => request(`/users/${id}/deactivate`, { method: 'PUT' })
 // Admin only. Changes any user's details, role or active status.
 export const adminUpdateUser = (id, data) =>
   request(`/admin/users/${id}`, { method: 'PUT', body: JSON.stringify(data) })
@@ -96,6 +98,15 @@ export const ORDER_STATUS = {
   delivering: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled',
 }
 export const ORDER_STEPS = ['pending', 'in_progress', 'delivery_pending', 'delivering', 'delivered']
+// Where an admin can move an order next (mirrors OrderService). Only a driver can pick an order up (delivering).
+export const ADMIN_NEXT_STATUS = {
+  pending: ['in_progress', 'cancelled'],
+  in_progress: ['delivery_pending', 'cancelled'],
+  delivery_pending: ['cancelled'],
+  delivering: ['delivered'],
+}
+export const adminUpdateOrderStatus = (orderId, status) =>
+  request(`/admin/orders/${orderId}/status`, { method: 'PUT', body: JSON.stringify({ status }) })
 export const orderStatusLabel = (status) => ORDER_STATUS[status] ?? status
 export const isOrderActive = (order) => !['delivered', 'cancelled'].includes(order.status)
 export const formatOrderTime = (iso) =>
