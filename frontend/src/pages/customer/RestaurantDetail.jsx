@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getMenu, getRestaurant } from '../../api'
 import { restaurantPhoto } from '../../foodImages'
@@ -17,8 +17,15 @@ export default function RestaurantDetail() {
   const [busy, setBusy] = useState(false)
   const [cartError, setCartError] = useState('')
   const menu = useFetch(() => getMenu(id), [id])
+  const errorRef = useRef(null)
 
   useEffect(() => { refreshCart().catch(() => {}) }, [])
+
+  useEffect(() => {
+    if (cartError && errorRef.current) {
+      errorRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }, [cartError])
 
   // Group by category in first-seen order; the backend gives no category order.
   const groups = useMemo(() => {
@@ -137,7 +144,11 @@ export default function RestaurantDetail() {
             </div>
           )}
 
-          {cartError && <ErrorState error={{ message: cartError }} />}
+          {cartError && (
+            <div ref={errorRef}>
+              <ErrorState error={{ message: cartError }} />
+            </div>
+          )}
 
           {groups.map(([category, items]) => (
             <div className="stack" style={{ '--stack': 'var(--s-4)' }} key={category}>
