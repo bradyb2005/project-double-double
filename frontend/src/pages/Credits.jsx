@@ -48,7 +48,7 @@ export default function Credits() {
                   <li className="credits" key={p.src}>
                     <img className={`credits__thumbnail${p.src.startsWith('/logos/') ? ' credits__thumbnail--logo' : ''}`} src={p.src} alt="" loading="lazy" />
                     <div className="credits__text">
-                      <a className="link" href={p.page} target="_blank" rel="noreferrer">{p.title}</a>
+                      {p.page ? <a className="link" href={p.page} target="_blank" rel="noreferrer">{p.title}</a> : <span>{p.title}</span>}
                       <p className="small muted">
                         {p.author} / {p.licenseUrl ? <a href={p.licenseUrl} target="_blank" rel="noreferrer">{p.license}</a> : p.license}
                         {p.changes && ` / ${p.changes}`}

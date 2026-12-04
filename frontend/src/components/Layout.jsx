@@ -53,24 +53,27 @@ export default function Layout() {
   const userError = signedIn && !userId ? 'Unable to load account name.' : profile?.token === token ? profile.error : ''
   const accountName = user?.id === userId ? `${user.firstname} ${user.lastname}`.trim() : ''
   const isRestaurantOwner = Boolean(signedIn && user?.role === 'restaurant')
+  const isAdmin = Boolean(signedIn && user?.role === 'admin')
+  const homePath = isAdmin ? '/admin' : isRestaurantOwner ? '/owner' : '/'
   const isOwnerRoute = pathname === '/owner' || pathname.startsWith('/owner/')
   const ownerAllowed = user?.role === 'restaurant' || user?.role === 'admin'
-  const role = isRestaurantOwner
+  const role = isAdmin
+    ? 'admin'
+    : isRestaurantOwner
     ? 'owner'
     : pathname.replace(/\/+$/, '') === '/credits'
       ? (state?.creditsRole === 'owner' ? 'owner' : 'customer')
       : (roleOf(pathname) ?? 'customer')
 
   useEffect(() => {
-    if (isRestaurantOwner) {
+    if (isAdmin) {
+      document.documentElement.dataset.hue = 'gold'
+    } else if (isRestaurantOwner) {
       document.documentElement.dataset.hue = 'cobalt'
     } else {
-      delete document.documentElement.dataset.hue
+      document.documentElement.dataset.hue = 'rubric'
     }
-    return () => {
-      delete document.documentElement.dataset.hue
-    }
-  }, [isRestaurantOwner])
+  }, [isAdmin, isRestaurantOwner])
   function onUserUpdated(updated) {
     userRevision.current += 1
     setProfile({ token, user: updated })
@@ -99,13 +102,17 @@ export default function Layout() {
     if (isRestaurantOwner && pathname.startsWith('/customer')) {
       navigate(pathname === '/customer/account' ? '/owner/account' : '/owner', { replace: true })
     }
-  }, [isRestaurantOwner, pathname, navigate])
+    // Admins only see admin pages: send customer and owner URLs to the admin equivalent.
+    if (isAdmin && (pathname.startsWith('/customer') || pathname.startsWith('/owner'))) {
+      navigate(pathname.endsWith('/account') ? '/admin/account' : '/admin', { replace: true })
+    }
+  }, [isAdmin, isRestaurantOwner, pathname, navigate])
 
   // New route starts at the top.
   useEffect(() => { if (!window.location.hash) window.scrollTo(0, 0) }, [pathname])
 
   const accountLink = signedIn
-    ? { to: isRestaurantOwner ? '/owner/account' : '/customer/account', label: 'My account' }
+    ? { to: isAdmin ? '/admin/account' : isRestaurantOwner ? '/owner/account' : '/customer/account', label: 'My account' }
     : { to: '/login', label: 'Sign in' }
 
   function signOut() {
@@ -127,7 +134,7 @@ export default function Layout() {
       <header className="header mode-field">
         <div className="wrap header__bar">
           <div className="header__brand">
-            <Link className="wordmark" to={isRestaurantOwner ? '/owner' : '/'} aria-label="Double Double, home">Double Double</Link>
+            <Link className="wordmark" to={homePath} aria-label="Double Double, home">Double Double</Link>
             {role && <span className="micro">//{ROLES[role].label}</span>}
           </div>
           <nav aria-label="Primary">
