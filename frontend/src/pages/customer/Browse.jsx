@@ -13,46 +13,27 @@ export default function Browse() {
   const [cuisine, setCuisine] = useState('')
   const [sort, setSort] = useState('name')
 
+  const activeRestaurants = useMemo(() => (data ?? []).filter((r) => r.is_active !== false), [data])
   const cuisines = useMemo(
-    () => [...new Set((data ?? []).map((r) => r.cuisine).filter(Boolean))].sort(),
-    [data],
+    () => [...new Set(activeRestaurants.map((r) => r.cuisine).filter(Boolean))].sort(),
+    [activeRestaurants],
   )
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return (data ?? [])
+    return activeRestaurants
       .filter((r) => !cuisine || r.cuisine === cuisine)
       .filter((r) => !q || [r.name, r.cuisine, r.location.city].some((s) => s?.toLowerCase().includes(q)))
       .sort(sort === 'rating' ? byRating : byName)
-  }, [data, query, cuisine, sort])
+  }, [activeRestaurants, query, cuisine, sort])
 
   return (
     <>
-      <title>Double Double</title>
-      <section className="section mode-field hero-section" id="top">
-        <div className="wrap hero">
-          <div className="hero__copy">
-            <span className="eyebrow"><b>#0</b>Kelowna, BC</span>
-            <h1 className="display">Dinner, sorted.</h1>
-            <p className="measure">Pick a local kitchen, read the whole menu, and see what it costs before you decide.</p>
-            <div className="btn-row">
-              <a className="btn" href="#restaurants">Browse restaurants</a>
-            </div>
-          </div>
-          <figure>
-            <div className="plate plate--rings" role="img" aria-label="Concentric rings, like a plate seen from above" />
-            <figcaption className="caption micro">
-              <span>Fig. 1</span>
-              <span>{data ? `${data.length} kitchens on the list` : 'Loading the list'}</span>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section className="section mode-paper" id="restaurants">
-        <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
-          <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
-            <span className="eyebrow"><b>#1</b>Restaurants</span>
-            <h2 className="h2">Who is cooking</h2>
+      <title>Restaurants | Double Double</title>
+      <section className="section mode-paper browse-section" id="restaurants">
+        <div className="wrap stack" style={{ '--stack': 'var(--s-5)' }}>
+          <div className="stack" style={{ '--stack': 'var(--s-2)' }}>
+            <span className="eyebrow">Restaurants</span>
+            <h1 className="h3">What are you craving?</h1>
           </div>
 
           {loading && <Loading>Fetching restaurants.</Loading>}
@@ -85,10 +66,10 @@ export default function Browse() {
               </form>
 
               <p className="small muted" role="status" aria-live="polite">
-                Showing <span className="num">{shown.length}</span> of <span className="num">{data.length}</span>
+                Showing <span className="num">{shown.length}</span> of <span className="num">{activeRestaurants.length}</span>
               </p>
 
-              {data.length === 0 ? (
+              {activeRestaurants.length === 0 ? (
                 <Empty title="No restaurants yet">
                   Nobody is on the list yet. Restaurant owners can add one from their dashboard.
                 </Empty>
@@ -96,7 +77,7 @@ export default function Browse() {
                 <Empty title="Nothing matches">Try a different search or clear the cuisine filter.</Empty>
               ) : (
                 <div className="grid grid--3">
-                  {shown.map((r, i) => <RestaurantCard key={r.id} restaurant={r} index={i} />)}
+                  {shown.map((r) => <RestaurantCard key={r.id} restaurant={r} />)}
                 </div>
               )}
             </>

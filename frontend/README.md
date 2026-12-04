@@ -21,6 +21,7 @@ Customer accounts are available from the sign-in and registration links. The cus
 
 | Route | Page | Data |
 |---|---|---|
+| `/` | Redirect to browse restaurants | |
 | `/register` | Customer registration | `POST /users` |
 | `/login` | Customer sign-in | `POST /login` |
 | `/customer` | Browse restaurants (search, cuisine filter, sort) | `GET /restaurants` |
@@ -34,7 +35,7 @@ Customer accounts are available from the sign-in and registration links. The cus
 | `/owner/restaurant/edit` | Edit the restaurant being run | `PUT /restaurants/update/{id}` |
 | `/owner/restaurants/:id/menu/new` | Add a menu item | `POST /restaurants/{id}/menu` |
 | `/owner/restaurants/:id/menu/:itemId/edit` | Edit a menu item | `PUT /restaurants/{id}/menu/{itemId}` |
-| `/credits` | Photo credits | |
+| `/credits` | Credits | |
 
 "Demo" means `src/demoStore.js`: the backend has no cart, orders or restaurant owners yet, so those live in this browser's
 localStorage. The comment at the top of that file is the order shape to ask the backend for.
@@ -42,4 +43,8 @@ localStorage. The comment at the top of that file is the order shape to ask the 
 ## Styling rules
 
 Use only Rubric classes and tokens. Page-specific additions live in `src/app.css` and use tokens only.
+Food photos are displayed in their original colors rather than Rubric's duotone.
+Steve's Poké Bar menu uses sample items and prices from its Kelowna online ordering menu; prices may change.
+Halfmoon Pizzeria's sample menu uses 10-inch pizza prices from its official menu.
+Specialty Bakery's sample menu uses illustrative demo prices, not the bakery's actual prices.
 `data-contrast="aa"` is set on `<html>` in `index.html` because this is a product people read at length.

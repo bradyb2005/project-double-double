@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 
 from app.core.security import get_password_hash
 from app.repositories.user_repository import UserRepository
-from app.schemas.user import User, UserCreate, UserUpdate
+from app.schemas.user import User, UserCreate, UserRole, UserUpdate
 
 
 class UserService:
@@ -16,6 +16,9 @@ class UserService:
         ]
 
     def create_user(self, user: UserCreate):
+        if user.role == UserRole.ADMIN:
+            raise ValueError("Admin role cannot be assigned during registration")
+
         users = self.user_repository.get_all_users()
 
         user_dict = user.model_dump()
@@ -36,6 +39,7 @@ class UserService:
 
     def update_user(self, user_id: int, update_data: UserUpdate) -> dict:
         update_dict = update_data.model_dump(exclude_unset=True)
+        update_dict.pop("role", None)
         updated_user = self.user_repository.update_user(user_id, update_dict)
         if updated_user is None:
             raise ValueError("User not found")
