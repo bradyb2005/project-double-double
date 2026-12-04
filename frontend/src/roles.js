@@ -14,6 +14,14 @@ export const ROLES = {
       { to: '/owner', label: 'My Restaurant', end: true },
       { to: '/owner/menu', label: 'Menu' },
       { to: '/owner/restaurant/edit', label: 'Edit details' },
+      { to: '/owner/restaurants/new', label: 'Add restaurant' },
+      { to: '/owner/reports', label: 'Reports' },
+    ],
+  },
+  admin: {
+    label: 'Admin',
+    nav: [
+      { to: '/admin', label: 'Reports', end: true },
     ],
   },
 }

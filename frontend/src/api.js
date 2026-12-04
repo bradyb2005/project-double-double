@@ -77,6 +77,10 @@ export const getOrders = (userId) => request(`/users/${userId}/orders`)
 export const getOrder = (userId, orderId) => request(`/users/${userId}/orders/${orderId}`)
 export const getVisibleOrders = () => request('/orders')
 export const getRestaurantOrders = (restaurantId) => request(`/restaurants/${restaurantId}/orders`)
+const reportQuery = (restaurantId) => (restaurantId ? `?restaurant_id=${restaurantId}` : '')
+export const getRevenueReport = (restaurantId) => request(`/reports/revenue${reportQuery(restaurantId)}`)
+export const getPopularItemsReport = (restaurantId) => request(`/reports/popular-items${reportQuery(restaurantId)}`)
+export const getOrderStatusReport = (restaurantId) => request(`/reports/order-status${reportQuery(restaurantId)}`)
 export const ORDER_STATUS = {
   pending: 'Pending', in_progress: 'Preparing', delivery_pending: 'Ready for delivery',
   delivering: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled',

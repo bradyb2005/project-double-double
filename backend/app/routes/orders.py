@@ -16,13 +16,10 @@ order_service_dependency = Depends(get_order_service)
 
 def _restaurant_ids_for_user(current_user):
     ids = set()
-    for key in ("restaurant_id", "managed_restaurant_id", "owned_restaurant_id"):
-        value = current_user.get(key)
-        if isinstance(value, int):
-            ids.add(value)
-    for value in current_user.get("owned_restaurant_ids", []) or []:
-        if isinstance(value, int):
-            ids.add(value)
+    if current_user.get("restaurant_id") is not None:
+        ids.add(current_user["restaurant_id"])
+    for rid in current_user.get("restaurant_ids") or []:
+        ids.add(rid)
     return ids
 
 

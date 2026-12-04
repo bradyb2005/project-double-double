@@ -17,6 +17,8 @@ import AddRestaurant from './pages/owner/AddRestaurant'
 import EditRestaurant from './pages/owner/EditRestaurant'
 import AddMenuItem from './pages/owner/AddMenuItem'
 import EditMenuItem from './pages/owner/EditMenuItem'
+import OwnerReports from './pages/owner/OwnerReports'
+import AdminReports from './pages/admin/AdminReports'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Account from './pages/customer/Account'
@@ -46,6 +48,9 @@ export default function App() {
         <Route path="owner/restaurant/edit" element={<EditRestaurant />} />
         <Route path="owner/restaurants/:id/menu/new" element={<AddMenuItem />} />
         <Route path="owner/restaurants/:id/menu/:itemId/edit" element={<EditMenuItem />} />
+        <Route path="owner/reports" element={<OwnerReports />} />
+
+        <Route path="admin" element={<AdminReports />} />
 
 
         <Route path="credits" element={<Credits />} />
