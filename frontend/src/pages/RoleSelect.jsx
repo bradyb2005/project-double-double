@@ -26,7 +26,7 @@ export default function RoleSelect() {
           <div className="grid grid--2">
             {Object.entries(ROLES).map(([key, role], i) => (
               <Link className="feature feature--link" to={`/${key}`} key={key}>
-                <span className="eyebrow"><b>#{i + 1}</b> {role.label}</span>
+                <span className="eyebrow"><b>#{i + 1}</b>{role.label}</span>
                 <h2 className="h3">{{ customer: 'I am hungry', owner: 'I run a kitchen', admin: 'I run the platform' }[key]}</h2>
                 <p className="small muted measure">{ABOUT[key][0]}</p>
                 <div className={`plate plate--${ABOUT[key][1]}`} aria-hidden="true" />
