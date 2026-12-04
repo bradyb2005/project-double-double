@@ -130,6 +130,22 @@ class TestCheckout:
         assert round(order["total_price"], 2) == 32.66
 
 
+    def test_checkout_rounds_half_cent_price_up(self, service, cart):
+        service.restaurant_repository.get_restaurant_by_id.return_value["menu"][0]["price"] = 1.005
+        cart.items = [
+            SimpleNamespace(item_id=1, restaurant_id=1, quantity=1)
+        ]
+
+        order = service.checkout(1)
+
+        assert order["items"][0]["price"] == 1.01
+        assert order["subtotal"] == 1.01
+        assert order["gst"] == 0.05
+        assert order["pst"] == 0.07
+        assert order["service_charge"] == 0.10
+        assert order["total_price"] == 1.23
+
+
     def test_checkout_saves_item_snapshots(self, service):
         order = service.checkout(1)
 
