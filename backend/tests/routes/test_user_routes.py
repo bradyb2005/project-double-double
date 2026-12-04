@@ -87,6 +87,11 @@ class TestUserCreate:
         response = client.post("/users", json=valid_user_payload)
         assert response.status_code == 422
 
+    def test_create_user_rejects_admin_role(self, client, valid_user_payload):
+        valid_user_payload["role"] = "admin"
+        response = client.post("/users", json=valid_user_payload)
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
 class TestUserUpdate:
     def test_update_user_success(self, client):
         response = client.put(
@@ -115,6 +120,22 @@ class TestUserUpdate:
         )
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
+
+    def test_update_user_cannot_escalate_to_admin(
+        self,
+        client,
+        auth_headers,
+        user_repository,
+    ):
+        response = client.put(
+            "/users/1",
+            json={"role": "admin"},
+            headers=auth_headers,
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["role"] == "customer"
+        assert user_repository.get_user_by_id(1)["role"] == "customer"
 
 class TestUserDeactivate:
     def test_deactivate_user_requires_authentication(self, client):

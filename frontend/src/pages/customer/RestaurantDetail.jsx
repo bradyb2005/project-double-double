@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getMenu, formatRating, getRestaurant } from '../../api'
+import { getMenu, getRestaurant } from '../../api'
 import { restaurantPhoto } from '../../foodImages'
 import { addItem, cartCount, cartRestaurantId, emptyCart, refreshCart, useServerCart } from '../../cartStore'
 import { useFetch } from '../../useFetch'
 import MenuItemRow from '../../components/MenuItemRow'
+import StarRating from '../../components/StarRating'
 import { Empty, ErrorState, Loading } from '../../components/States'
 import NotFound from '../NotFound'
 
@@ -16,8 +17,15 @@ export default function RestaurantDetail() {
   const [busy, setBusy] = useState(false)
   const [cartError, setCartError] = useState('')
   const menu = useFetch(() => getMenu(id), [id])
+  const errorRef = useRef(null)
 
   useEffect(() => { refreshCart().catch(() => {}) }, [])
+
+  useEffect(() => {
+    if (cartError && errorRef.current) {
+      errorRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }, [cartError])
 
   // Group by category in first-seen order; the backend gives no category order.
   const groups = useMemo(() => {
@@ -34,6 +42,7 @@ export default function RestaurantDetail() {
   }
 
   const r = restaurant.data
+  const photo = r && restaurantPhoto(r)
   const inCart = (itemId) =>
     (cartRestaurantId(cart) === r?.id ? cart.items.find((i) => i.item_id === itemId)?.quantity : 0)
 
@@ -49,7 +58,7 @@ export default function RestaurantDetail() {
     run(() => addItem(r.id, item.id))
   }
   const addButton = (item) =>
-    item.availability === false || !r ? null : (
+    item.availability === false || !r || r.is_active === false ? null : (
       <button className="btn btn--sm" type="button" disabled={busy} onClick={() => add(item)} aria-label={`Add ${item.name} to cart`}>
         {inCart(item.id) ? `Add another (${inCart(item.id)})` : 'Add to cart'}
       </button>
@@ -57,27 +66,26 @@ export default function RestaurantDetail() {
   return (
     <>
       {r && <title>{`${r.name} | Double Double`}</title>}
-      <section className="section mode-field">
+      <section className="section mode-field restaurant-summary-section">
         <div className="wrap stack" style={{ '--stack': 'var(--s-7)' }}>
           {restaurant.loading && <Loading>Fetching the restaurant.</Loading>}
           {restaurant.error && !restaurant.loading && <ErrorState error={restaurant.error} onRetry={restaurant.reload} />}
           {r && (
-            <div className="hero hero--compact">
-              <div className="hero__copy">
-                <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
-                  <span className="eyebrow"><b>#{r.id}</b>{r.cuisine ?? 'Restaurant'}</span>
-                  <h1 className="display">{r.name}</h1>
+            <div className="restaurant-summary">
+              <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
+                <div className="stack" style={{ '--stack': 'var(--s-2)' }}>
+                  <span className="eyebrow">{r.cuisine ?? 'Restaurant'}</span>
+                  <h1 className="h3">{r.name}</h1>
                 </div>
-                <dl className="grid" style={{ gap: 'var(--s-4) var(--s-5)' }}>
-                  <div className="fact"><dt className="micro">Address</dt><dd>{r.address}<br />{r.location.city}, {r.location.province} {r.postalcode}</dd></div>
-                  <div className="fact"><dt className="micro">Phone</dt><dd className="num">{r.phone ?? 'Not listed'}</dd></div>
-                  <div className="fact"><dt className="micro">Rating</dt><dd className="num">{formatRating(r.rating)}</dd></div>
+                <dl className="restaurant-summary__details">
+                  <div><dt className="micro">Address</dt><dd>{r.address}, {r.location.city}, {r.location.province} {r.postalcode}</dd></div>
+                  <div><dt className="micro">Phone</dt><dd className="num">{r.phone ?? 'Not listed'}</dd></div>
+                  <div><dt className="micro">Rating</dt><dd><StarRating rating={r.rating} size={18} showText={true} /></dd></div>
                 </dl>
               </div>
-              {restaurantPhoto(r) && (
-                <figure>
-                  <div className="duo duo--inv"><img src={restaurantPhoto(r)} alt="" width="900" height="675" /></div>
-                  <figcaption className="caption micro"><span>Fig. 1</span><span><Link className="link" to="/credits">Photo credit</Link></span></figcaption>
+              {photo && (
+                <figure className="restaurant-summary__photo">
+                  <div className={`duo photo-natural restaurant-logo--large${photo.startsWith('/logos/') ? ' restaurant-logo' : ''}`}><img src={photo} alt="" width="900" height="675" /></div>
                 </figure>
               )}
             </div>
@@ -85,11 +93,27 @@ export default function RestaurantDetail() {
         </div>
       </section>
 
-      <section className="section mode-paper" id="menu-section">
-        <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
-          <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
-            <span className="eyebrow"><b>#1</b>Menu</span>
-            <h2 className="h2">What is on offer</h2>
+      <section className="section mode-paper restaurant-menu-section" id="menu-section">
+        <div className="wrap stack" style={{ '--stack': 'var(--s-5)' }}>
+          <div className="stack" style={{ '--stack': 'var(--s-2)' }}>
+            <span className="eyebrow">Menu</span>
+            <h2 className="h3">What we've got</h2>
+            {r?.is_active === false && <p className="small" role="status">This restaurant is no longer available for new orders on Double Double.</p>}
+            {r?.name === "Steve's Poké Bar" && (
+              <p className="small muted">
+                Prices reflect the <a href="https://order.online/store/steve-s-pok-bar-kelowna-33147447" target="_blank" rel="noreferrer">Kelowna online ordering menu</a> and may change.
+              </p>
+            )}
+            {r?.name === 'Halfmoon Pizzeria' && (
+              <p className="small muted">
+                Prices are for 10-inch pizzas from <a href="https://halfmoonpizzeria.com/menu/" target="_blank" rel="noreferrer">Halfmoon Pizzeria</a> and may change.
+              </p>
+            )}
+            {r?.name === 'Specialty Bakery' && (
+              <p className="small muted">
+                Prices are illustrative demo prices, not Specialty Bakery&apos;s actual prices.
+              </p>
+            )}
             {cartCount(cart) > 0 && (
               <div className="btn-row">
                 <Link className="btn" to="/customer/cart">View cart ({cartCount(cart)})</Link>
@@ -120,14 +144,18 @@ export default function RestaurantDetail() {
             </div>
           )}
 
-          {cartError && <ErrorState error={{ message: cartError }} />}
+          {cartError && (
+            <div ref={errorRef}>
+              <ErrorState error={{ message: cartError }} />
+            </div>
+          )}
 
-          {groups.map(([category, items], g) => (
+          {groups.map(([category, items]) => (
             <div className="stack" style={{ '--stack': 'var(--s-4)' }} key={category}>
-              <h3 className="eyebrow"><b>#{g + 1}</b>{category}</h3>
+              <h3 className="eyebrow">{category}</h3>
               <ul className="work-list">
-                {items.map((item, i) => (
-                  <MenuItemRow key={`${id}-${item.id}`} item={item} index={i} category={category} action={addButton(item)} />
+                {items.map((item) => (
+                  <MenuItemRow key={`${id}-${item.id}`} item={item} category={category} action={addButton(item)} />
                 ))}
               </ul>
             </div>

@@ -1,6 +1,6 @@
 [
     {
-        "id": 2,
+        "id": 1,
         "name": "Steve's Pok\u00e9 Bar",
         "cuisine": "Pok\u00e9",
         "phone": "778-484-7653",
@@ -94,7 +94,7 @@
         "logo": "/logos/steves-poke-bar.jpg"
     },
     {
-        "id": 4,
+        "id": 2,
         "name": "Halfmoon Pizzeria",
         "cuisine": "Pizza",
         "phone": "778-484-6999",
@@ -160,7 +160,7 @@
         "logo": "/logos/halfmoon.png"
     },
     {
-        "id": 5,
+        "id": 3,
         "name": "Specialty Bakery",
         "cuisine": "Bakery",
         "phone": "250-765-5822",
@@ -223,6 +223,69 @@
                         "price": 3.99,
                         "category": "Cakes and Bars",
                         "image": "",
+                        "availability": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "id": 4,
+        "name": "BNA Burger",
+        "cuisine": "Burgers",
+        "phone": "250-555-0100",
+        "rating": 0.0,
+        "address": "2850 Harvey Ave",
+        "postalcode": "V1Y2C4",
+        "location": {
+            "city": "Kelowna",
+            "province": "BC"
+        },
+        "is_active": true,
+        "logo": "/logos/bna-burger.jpg",
+        "menu": [
+            {
+                "category": "Signature Burgers",
+                "items": [
+                    {
+                        "id": 13,
+                        "name": "Smash Burgers",
+                        "description": "Classic smash-style burger with thin, crispy edges and juicy center.",
+                        "price": 12.99,
+                        "category": "Signature Burgers",
+                        "image": "/food/smash-burgers.avif",
+                        "availability": true
+                    },
+                    {
+                        "id": 14,
+                        "name": "Chicken Supreme",
+                        "description": "Crispy fried chicken breast with cheese, lettuce, tomato and special sauce.",
+                        "price": 17.99,
+                        "category": "Signature Burgers",
+                        "image": "/food/chicken-supreme.avif",
+                        "availability": true
+                    }
+                ]
+            },
+            {
+                "category": "Sides",
+                "items": [
+                    {
+                        "id": 15,
+                        "name": "Fries",
+                        "description": "Hand-cut fries, perfectly seasoned and fried to golden perfection.",
+                        "price": 5.99,
+                        "category": "Sides",
+                        "image": "/food/fries.avif",
+                        "availability": true
+                    },
+                    {
+                        "id": 16,
+                        "name": "Chicken Strips",
+                        "description": "Golden, crispy chicken strips with choice of dipping sauce.",
+                        "price": 13.99,
+                        "category": "Sides",
+                        "image": "/food/chicken-strips.avif",
                         "availability": true
                     }
                 ]

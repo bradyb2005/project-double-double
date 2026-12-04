@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Field from './Field'
+import LogoUpload from './LogoUpload'
 
 const PROVINCES = ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT']
-const EMPTY_RESTAURANT = { name: '', cuisine: '', phone: '', address: '', postalcode: '', city: '', province: '' }
+const EMPTY_RESTAURANT = { name: '', cuisine: '', phone: '', address: '', postalcode: '', city: '', province: '', logo: null }
 
 // Mirrors the backend rules in restaurant_service.validate_restaurant_data.
 function validate(v) {
@@ -50,6 +51,7 @@ export default function RestaurantForm({ initial = EMPTY_RESTAURANT, submitLabel
         address: values.address.trim(),
         postalcode: values.postalcode.trim(),
         location: { city: values.city.trim(), province: values.province },
+        ...(values.logo !== null && { logo: values.logo }),
       })
     } catch (err) {
       setFormError(err.message)
@@ -73,6 +75,12 @@ export default function RestaurantForm({ initial = EMPTY_RESTAURANT, submitLabel
         </Field>
       </div>
       <Field label="Postal code" autoComplete="postal-code" placeholder="V1X 4J8" required {...bind('postalcode')} />
+
+      <LogoUpload 
+        currentLogo={initial.logo}
+        onChange={(logo) => setValues({ ...values, logo })}
+        error={errors.logo}
+      />
 
       <div className="btn-row">
         <button className="btn" type="submit" disabled={busy}>{busy ? busyLabel : submitLabel}</button>

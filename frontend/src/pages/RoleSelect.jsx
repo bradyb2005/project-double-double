@@ -14,7 +14,7 @@ export default function RoleSelect() {
       <section className="section mode-field hero-section" id="top">
         <div className="wrap hero hero--compact">
           <div className="hero__copy">
-            <span className="eyebrow"><b>#0</b>Kelowna, BC</span>
+            <span className="eyebrow">Kelowna, BC</span>
             <h1 className="display">Pick your seat.</h1>
             <p className="measure">One kitchen, two ways in. Choose how you are using Double Double today.</p>
           </div>

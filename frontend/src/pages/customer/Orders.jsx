@@ -52,9 +52,9 @@ export default function Orders() {
       ['In progress', orders.filter(isOrderActive)],
       ['Past orders', orders.filter((o) => !isOrderActive(o))],
     ].filter(([, list]) => list.length)
-    body = groups.map(([heading, list], i) => (
+    body = groups.map(([heading, list]) => (
       <div className="stack" style={{ '--stack': 'var(--s-4)' }} key={heading}>
-        <h2 className="eyebrow"><b>#{i + 1}</b>{heading}</h2>
+        <h2 className="eyebrow">{heading}</h2>
         <ul className="work-list">
           {list.map((o) => <OrderLine key={o.id} order={o} />)}
         </ul>
@@ -67,7 +67,7 @@ export default function Orders() {
       <title>Orders | Double Double</title>
       <div className="wrap stack" style={{ '--stack': 'var(--s-8)' }}>
         <div className="stack" style={{ '--stack': 'var(--s-4)' }}>
-          <span className="eyebrow"><b>#1</b>Orders</span>
+          <span className="eyebrow">Orders</span>
           <h1 className="h2">Your orders</h1>
         </div>
         {body}

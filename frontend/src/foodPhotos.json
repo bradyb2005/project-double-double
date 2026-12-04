@@ -1,107 +1,194 @@
 {
- "teen-burger": {
-  "src": "/food/teen-burger.jpg",
-  "title": "Cheeseburger.jpg",
-  "author": "Renee Comet (photographer)",
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Cheeseburger.jpg"
+ "halfmoon-logo": {
+  "restaurant": "Halfmoon Pizzeria",
+  "src": "/logos/halfmoon.png",
+  "title": "Halfmoon Pizzeria logo",
+  "author": "Halfmoon Pizzeria",
+  "license": "Used with permission",
+  "page": "https://halfmoonpizzeria.com/"
  },
- "papa-burger": {
-  "src": "/food/papa-burger.jpg",
-  "title": "Double Classic Smash - Smashburger, Brighton 2023-11-18.jpg",
-  "author": "Andy Li",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Double_Classic_Smash%E2%84%A2_-_Smashburger,_Brighton_2023-11-18.jpg"
+ "halfmoon-pepperoni": {
+  "restaurant": "Halfmoon Pizzeria",
+  "src": "/food/halfmoon-pepperoni.jpg",
+  "title": "Pepperoni Pizza",
+  "author": "Halfmoon Pizzeria",
+  "license": "Used with permission",
+  "page": "https://halfmoonpizzeria.com/product/pepperoni-pizza/"
  },
- "onion-rings": {
-  "src": "/food/onion-rings.jpg",
-  "title": "Onion Rings - Gourmet Burger Kitchen 2023-10-03.jpg",
-  "author": "Andy Li",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Onion_Rings_-_Gourmet_Burger_Kitchen_2023-10-03.jpg"
+ "halfmoon-meat-lover": {
+  "restaurant": "Halfmoon Pizzeria",
+  "src": "/food/halfmoon-meat-lover.jpg",
+  "title": "Meat Lover",
+  "author": "Halfmoon Pizzeria",
+  "license": "Used with permission",
+  "page": "https://halfmoonpizzeria.com/product/meat-lover/"
  },
- "root-beer": {
-  "src": "/food/root-beer.jpg",
-  "title": "Root beer in glass mug.jpg",
-  "author": "Markmark28",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Root_beer_in_glass_mug.jpg"
+ "halfmoon-vegetarian": {
+  "restaurant": "Halfmoon Pizzeria",
+  "src": "/food/halfmoon-vegetarian.jpg",
+  "title": "Vegetarian",
+  "author": "Halfmoon Pizzeria",
+  "license": "Used with permission",
+  "page": "https://halfmoonpizzeria.com/product/vegetarian/"
  },
- "fries": {
-  "src": "/food/fries.jpg",
-  "title": "Plate of thick-cut french fries (frites) served with a side of dipping sauces (ketchup and mayonnaise) at Clyde Common in Portland, Oregon (May 2008).jpg",
-  "author": "Ryan Snyder",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Plate_of_thick-cut_french_fries_(frites)_served_with_a_side_of_dipping_sauces_(ketchup_and_mayonnaise)_at_Clyde_Common_in_Portland,_Oregon_(May_2008).jpg"
+ "halfmoon-house-special": {
+  "restaurant": "Halfmoon Pizzeria",
+  "src": "/food/halfmoon-house-special.jpg",
+  "title": "Halfmoon House Special",
+  "author": "Halfmoon Pizzeria",
+  "license": "Used with permission",
+  "page": "https://halfmoonpizzeria.com/product/halfmoon-house-special/"
  },
- "tonkotsu-ramen": {
-  "src": "/food/tonkotsu-ramen.jpg",
-  "title": "Tonkotsu ramen in Tokyo.jpg",
-  "author": "Syced",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Tonkotsu_ramen_in_Tokyo.jpg"
+ "halfmoon-everything": {
+  "restaurant": "Halfmoon Pizzeria",
+  "src": "/food/halfmoon-everything.jpg",
+  "title": "Everything Pizza",
+  "author": "Halfmoon Pizzeria",
+  "license": "Used with permission",
+  "page": "https://halfmoonpizzeria.com/product/everything-pizza/"
  },
- "miso-ramen": {
-  "src": "/food/miso-ramen.jpg",
-  "title": "Takeout spicy miso ramen.jpg",
-  "author": "~delta",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Takeout_spicy_miso_ramen.jpg"
+ "bna-logo": {
+  "restaurant": "BNA Burger",
+  "src": "/logos/bna-burger.jpg",
+  "title": "BNA Burger logo",
+  "author": "BNA Burger",
+  "license": "User-provided logo",
+  "page": ""
  },
- "karaage": {
-  "src": "/food/karaage.jpg",
-  "title": "Chicken karaage 006.jpg",
-  "author": "Ocdp",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Chicken_karaage_006.jpg"
+ "steves-logo": {
+  "restaurant": "Steve's Poké Bar",
+  "src": "/logos/steves-poke-bar.jpg",
+  "title": "Steve's Poké Bar logo",
+  "author": "Steve's Poké Bar",
+  "license": "User-provided logo",
+  "page": "https://www.stevespokebar.ca/"
  },
- "gyoza": {
-  "src": "/food/gyoza.jpg",
-  "title": "10pc Gyoza plate.jpg",
-  "author": "Wesoree",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:10pc_Gyoza_plate.jpg"
+ "steves-shoyu": {
+  "restaurant": "Steve's Poké Bar",
+  "src": "/food/steves-shoyu.webp",
+  "title": "Shoyu a Good Time",
+  "author": "Steve's Poké Bar",
+  "license": "Used with permission",
+  "page": "https://www.stevespokebar.ca/menu"
  },
- "chicken-bowl": {
-  "src": "/food/chicken-bowl.jpg",
-  "title": "Donburi Rice bowl of Chicken Teriyaki with Tomato.jpg",
-  "author": "TechnoKittyCat",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Donburi_Rice_bowl_of_Chicken_Teriyaki_with_Tomato.jpg"
+ "steves-california": {
+  "restaurant": "Steve's Poké Bar",
+  "src": "/food/steves-california.webp",
+  "title": "California Dreamin'",
+  "author": "Steve's Poké Bar",
+  "license": "Used with permission",
+  "page": "https://www.stevespokebar.ca/menu"
  },
- "carne-asada-tacos": {
-  "src": "/food/carne-asada-tacos.jpg",
-  "title": "001 Tacos de carnitas, carne asada y al pastor.jpg",
-  "author": "Larry Miller",
-  "license": "CC BY-SA 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:001_Tacos_de_carnitas,_carne_asada_y_al_pastor.jpg"
+ "steves-toona": {
+  "restaurant": "Steve's Poké Bar",
+  "src": "/food/steves-toona.webp",
+  "title": "Toona Spicy",
+  "author": "Steve's Poké Bar",
+  "license": "Used with permission",
+  "page": "https://www.stevespokebar.ca/menu"
  },
- "fish-tacos": {
-  "src": "/food/fish-tacos.jpg",
-  "title": "Tacos de pescado en Maneadero, Ensenada, Baja California 01.jpg",
-  "author": "Isaacvp",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Tacos_de_pescado_en_Maneadero,_Ensenada,_Baja_California_01.jpg"
+ "steves-no-swimmin": {
+  "restaurant": "Steve's Poké Bar",
+  "src": "/food/steves-no-swimmin.webp",
+  "title": "No Swimmin'",
+  "author": "Steve's Poké Bar",
+  "license": "Used with permission",
+  "page": "https://www.stevespokebar.ca/menu"
  },
- "carnitas-burrito": {
-  "src": "/food/carnitas-burrito.jpg",
-  "title": "Carnitas burrito, super dorado.jpg",
-  "author": "Simon Wright",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Carnitas_burrito,_super_dorado.jpg"
+ "steves-musubi": {
+  "restaurant": "Steve's Poké Bar",
+  "src": "/food/steves-musubi.webp",
+  "title": "Spicy Musubi Bowl",
+  "author": "Steve's Poké Bar",
+  "license": "Used with permission",
+  "page": "https://www.stevespokebar.ca/menu"
  },
- "chips-guac": {
-  "src": "/food/chips-guac.jpg",
-  "title": "Chips, guacamole, and salsa - Massachusetts.jpg",
-  "author": "Daderot",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Chips,_guacamole,_and_salsa_-_Massachusetts.jpg"
+ "steves-snacker": {
+  "restaurant": "Steve's Poké Bar",
+  "src": "/food/steves-snacker.webp",
+  "title": "Steve's Snacker",
+  "author": "Steve's Poké Bar",
+  "license": "Used with permission",
+  "page": "https://www.stevespokebar.ca/menu"
  },
- "horchata": {
-  "src": "/food/horchata.jpg",
-  "title": "Benifaió - Orxata.jpg",
-  "author": "Francesc Fort",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Benifai%C3%B3_-_Orxata.jpg"
+ "steves-fruit-tea": {
+  "restaurant": "Steve's Poké Bar",
+  "src": "/food/steves-fruit-tea.webp",
+  "title": "Steve's Hawaii Fruit Tea",
+  "author": "Steve's Poké Bar",
+  "license": "Used with permission",
+  "page": "https://www.stevespokebar.ca/menu"
+ },
+ "specialty-kelownut": {
+  "restaurant": "Specialty Bakery",
+  "src": "/food/specialty-kelownut.jpg",
+  "title": "Kelownut",
+  "author": "Specialty Bakery",
+  "license": "Used with permission",
+  "page": "https://specialtybakery.ca/bakery/sweets/"
+ },
+ "specialty-glazed-donut": {
+  "restaurant": "Specialty Bakery",
+  "src": "/food/specialty-glazed-donut.jpg",
+  "title": "Glazed Donut",
+  "author": "Specialty Bakery",
+  "license": "Used with permission",
+  "page": "https://specialtybakery.ca/bakery/sweets/"
+ },
+ "specialty-cinnamon-bun": {
+  "restaurant": "Specialty Bakery",
+  "src": "/food/specialty-cinnamon-bun.jpg",
+  "title": "Cinnamon Bun",
+  "author": "Specialty Bakery",
+  "license": "Used with permission",
+  "page": "https://specialtybakery.ca/bistro/"
+ },
+ "specialty-carrot-cake": {
+  "restaurant": "Specialty Bakery",
+  "src": "/food/specialty-carrot-cake.jpg",
+  "title": "Carrot Cake",
+  "author": "Specialty Bakery",
+  "license": "Used with permission",
+  "page": "https://specialtybakery.ca/bakery/sweets/"
+ },
+ "specialty-nanaimo-bar": {
+  "restaurant": "Specialty Bakery",
+  "src": "/food/specialty-nanaimo-bar.jpg",
+  "title": "Nanaimo Bar",
+  "author": "Specialty Bakery",
+  "license": "Used with permission",
+  "page": "https://specialtybakery.ca/bakery/sweets/"
+ },
+ "bna-smash-burgers": {
+  "restaurant": "BNA Burger",
+  "src": "/food/smash-burgers.avif",
+  "title": "Smash Burgers",
+  "author": "BNA Burger",
+  "license": "Used with permission",
+  "page": ""
+ },
+ "bna-chicken-supreme": {
+  "restaurant": "BNA Burger",
+  "src": "/food/chicken-supreme.avif",
+  "title": "Chicken Supreme",
+  "author": "BNA Burger",
+  "license": "Used with permission",
+  "page": ""
+ },
+ "bna-fries": {
+  "restaurant": "BNA Burger",
+  "src": "/food/fries.avif",
+  "title": "Fries",
+  "author": "BNA Burger",
+  "license": "Used with permission",
+  "page": ""
+ },
+ "bna-chicken-strips": {
+  "restaurant": "BNA Burger",
+  "src": "/food/chicken-strips.avif",
+  "title": "Chicken Strips",
+  "author": "BNA Burger",
+  "license": "Used with permission",
+  "page": ""
  }
 }
