@@ -17,34 +17,35 @@ For a deployed build, set `VITE_API_URL` to the backend's URL (and add CORS midd
 
 ## Pages
 
-Customer accounts are available from the sign-in and registration links. The customer and owner areas remain available at their respective routes.
+Sign in at `/login` (or register at `/register`). The app sends each user to the area for their role: customer, restaurant owner or admin. Each area checks the role, and the backend enforces the same rules.
 
 | Route | Page | Data |
 |---|---|---|
-| `/` | Redirect to browse restaurants | |
-| `/register` | Customer registration | `POST /users` |
-| `/login` | Customer sign-in | `POST /login` |
+| `/register` | Registration | `POST /users` |
+| `/login` | Sign-in | `POST /login` |
 | `/customer` | Browse restaurants (search, cuisine filter, sort) | `GET /restaurants` |
-| `/customer/account` | View and edit the signed-in customer profile | `GET/PUT /users/{id}` |
+| `/customer/account` | View and edit the signed-in profile | `GET/PUT /users/{id}` |
 | `/customer/restaurants/:id` | Restaurant and menu, add to cart | `GET /restaurants/{id}`, `GET /restaurants/{id}/menu` |
-| `/customer/cart` | Cart and checkout | demo |
-| `/customer/orders`, `/customer/orders/:id` | Order list and tracker | demo |
-| `/owner` | Dashboard and order queue | `GET /restaurants/{id}/menu` (counts) + demo orders |
+| `/customer/cart` | Cart and checkout | `/users/{id}/cart`, `POST /users/{id}/orders/checkout` |
+| `/customer/orders` | Order history | `GET /users/{id}/orders` |
+| `/customer/orders/:orderId` | Order tracker | `GET /users/{id}/orders/{orderId}` |
+| `/customer/orders/confirmation/:orderId` | Order confirmation | |
+| `/owner` | Dashboard and order queue | `GET /restaurants/{id}/menu`, `GET /restaurants/{id}/orders` |
+| `/owner/account` | Owner profile | `GET/PUT /users/{id}` |
 | `/owner/menu` | Menu manager | `GET /restaurants/{id}/menu` |
-| `/owner/restaurants/new` | Add a restaurant | `POST /restaurants` |
+| `/owner/menu/reorder` | Reorder menu items | `PUT /restaurants/{id}/menu/reorder` |
+| `/owner/menu/reorder-categories` | Reorder menu categories | `PUT /restaurants/{id}/menu/reorder` |
+| `/owner/restaurants/new` | Add a restaurant (with logo upload) | `POST /restaurants` |
 | `/owner/restaurant/edit` | Edit the restaurant being run | `PUT /restaurants/update/{id}` |
-| `/owner/restaurants/:id/menu/new` | Add a menu item | `POST /restaurants/{id}/menu` |
-| `/owner/restaurants/:id/menu/:itemId/edit` | Edit a menu item | `PUT /restaurants/{id}/menu/{itemId}` |
-| `/credits` | Credits | |
+| `/owner/restaurants/:id/menu/new` | Add a menu item (with photo upload) | `POST /restaurants/{id}/menu` |
+| `/owner/restaurants/:id/menu/:itemId/edit` | Edit a menu item (with photo upload) | `PUT /restaurants/{id}/menu/{itemId}` |
+| `/owner/reports` | Reports for the owner's restaurants | `/reports/*` |
+| `/admin` | Reports across all restaurants | `/reports/*` |
+| `/admin/orders` | Every order | `GET /orders` |
+| `/admin/users` | User list | `GET /users` |
+| `/admin/account` | Admin profile | `GET/PUT /users/{id}` |
+| `/credits` | Photo credits | |
 
-"Demo" means `src/demoStore.js`: the backend has no cart, orders or restaurant owners yet, so those live in this browser's
-localStorage. The comment at the top of that file is the order shape to ask the backend for.
+Old paths such as `/restaurants/:id` redirect to their new customer or owner routes.
 
-## Styling rules
-
-Use only Rubric classes and tokens. Page-specific additions live in `src/app.css` and use tokens only.
-Food photos are displayed in their original colors rather than Rubric's duotone.
-Steve's Poké Bar menu uses sample items and prices from its Kelowna online ordering menu; prices may change.
-Halfmoon Pizzeria's sample menu uses 10-inch pizza prices from its official menu.
-Specialty Bakery's sample menu uses illustrative demo prices, not the bakery's actual prices.
-`data-contrast="aa"` is set on `<html>` in `index.html` because this is a product people read at length.
+`src/demoStore.js` now only keeps which restaurant an owner is currently managing (in localStorage) and a few formatting helpers; carts and orders come from the backend.
