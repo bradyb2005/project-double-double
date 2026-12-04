@@ -1,4 +1,5 @@
 from app.core.dependencies import require_restaurant_creator, require_restaurant_owner
+from app.routes.users import get_user_service
 from app.schemas.error import ErrorResponse, HealthStatus
 from app.schemas.menu_item import (
     ItemCreate,
@@ -15,6 +16,7 @@ from app.schemas.restaurant import (
     RestaurantWithMenu,
 )
 from app.services.restaurant_service import RestaurantService
+from app.services.user_service import UserService
 from fastapi import APIRouter, Depends, HTTPException, Path, status
 
 router = APIRouter()
@@ -26,6 +28,7 @@ ItemId = Path(description="ID of the menu item, unique within its restaurant")
 service_dependency = Depends(RestaurantService)
 restaurant_creator_dependency = Depends(require_restaurant_creator)
 restaurant_owner_dependency = Depends(require_restaurant_owner)
+user_service_dependency = Depends(get_user_service)
 
 @router.get(
     "/health",
@@ -66,6 +69,8 @@ def get_restaurants(
     summary="Create a restaurant",
     description=(
         "Creates a restaurant with an empty menu and returns it with its new ID. "
+        "A restaurant owner who creates a restaurant becomes its owner; "
+        "a restaurant an admin creates has no owner until one is assigned. "
         "The phone number, if given, must be `###-###-####` or `##########`, "
         "and the postal code must be a Canadian postal code such as `V1V 1V7`."
     ),
@@ -81,11 +86,15 @@ def create_restaurant(
     restaurant: RestaurantCreate,
     current_user=restaurant_creator_dependency,
     service: RestaurantService = service_dependency,
+    user_service: UserService = user_service_dependency,
 ):
     try:
-        return service.create_restaurant(restaurant)
+        created = service.create_restaurant(restaurant)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    if current_user.get("role") == "restaurant":
+        user_service.assign_restaurant_owner(created["id"], current_user["id"])
+    return created
 
 @router.get(
     "/restaurants/{restaurant_id}/menu",
