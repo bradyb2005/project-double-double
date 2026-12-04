@@ -200,3 +200,25 @@ def test_updating_restaurant_with_grouped_menu_returns_flat_menu(client, people,
     response = client.put("/restaurants/update/1", json={"cuisine": "Fusion"}, headers=ADMIN)
     assert response.status_code == status.HTTP_200_OK
     assert response.json()["menu"][0]["name"] == "Test Soup"
+
+
+class TestSelfDeactivation:
+    def test_customer_deactivates_own_account(self, client, people):
+        response = client.put("/users/2/deactivate", headers=headers_for(2))
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["is_active"] is False
+        assert client.get("/users/2", headers=headers_for(2)).status_code == status.HTTP_401_UNAUTHORIZED
+
+    def test_only_admin_cannot_deactivate_self(self, client, people):
+        response = client.put("/users/1/deactivate", headers=ADMIN)
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert people.get_user_by_id(1)["is_active"] is True
+
+    def test_admin_can_deactivate_self_when_another_admin_is_active(self, client, people):
+        client.put("/admin/users/2", json={"role": "admin"}, headers=ADMIN)
+        assert client.put("/users/1/deactivate", headers=ADMIN).status_code == status.HTTP_200_OK
+
+    def test_admin_reactivates_a_deactivated_user(self, client, people):
+        client.put("/users/2/deactivate", headers=headers_for(2))
+        assert client.put("/admin/users/2", json={"is_active": True}, headers=ADMIN).json()["is_active"] is True
+        assert client.get("/users/2", headers=headers_for(2)).status_code == status.HTTP_200_OK

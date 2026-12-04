@@ -68,9 +68,14 @@ class UserService:
         user = self.user_repository.get_user_by_id(user_id)
         
         if user is None:
-            raise ValueError("User not found")
+            raise UserNotFoundError("User not found")
         if user.get("is_active") is False:
             raise ValueError("User is already deactivated")
+        if user.get("role") == UserRole.ADMIN.value and not any(
+            u.get("id") != user_id and u.get("role") == UserRole.ADMIN.value and u.get("is_active") is not False
+            for u in self.user_repository.get_all_users()
+        ):
+            raise ValueError("You are the only active admin, so this account cannot be deactivated")
         
         updated_user = self.user_repository.update_user(
             user_id,
