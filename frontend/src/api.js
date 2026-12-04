@@ -63,6 +63,15 @@ export const getUser = (id) => request(`/users/${id}`)
 export const getUsers = () => request('/users')
 export const updateUser = (id, data) =>
   request(`/users/${id}`, { method: 'PUT', body: JSON.stringify(data) })
+// Admin only. Changes any user's details, role or active status.
+export const adminUpdateUser = (id, data) =>
+  request(`/admin/users/${id}`, { method: 'PUT', body: JSON.stringify(data) })
+// Admin only. ownerId null removes the owner; otherwise that owner replaces the current one.
+export const assignRestaurantOwner = (restaurantId, ownerId) =>
+  request(`/admin/restaurants/${restaurantId}/owner`, { method: 'PUT', body: JSON.stringify({ owner_id: ownerId }) })
+// Every restaurant a user owns: restaurant_id first, then restaurant_ids.
+export const ownedRestaurantIds = (user) =>
+  [...new Set([user?.restaurant_id, ...(user?.restaurant_ids ?? [])].filter((id) => id != null))]
 // Cart and checkout. The cart holds only ids and quantities; names and prices come from the menu.
 export const getCart = (userId) => request(`/users/${userId}/cart`)
 export const addCartItem = (userId, data) =>

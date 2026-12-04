@@ -22,6 +22,7 @@ import OwnerReports from './pages/owner/OwnerReports'
 import AdminReports from './pages/admin/AdminReports'
 import AdminOrders from './pages/admin/AdminOrders'
 import AdminUsers from './pages/admin/AdminUsers'
+import AdminRestaurants from './pages/admin/AdminRestaurants'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Account from './pages/customer/Account'
@@ -58,6 +59,7 @@ export default function App() {
         <Route path="admin" element={<AdminReports />} />
         <Route path="admin/orders" element={<AdminOrders />} />
         <Route path="admin/users" element={<AdminUsers />} />
+        <Route path="admin/restaurants" element={<AdminRestaurants />} />
         <Route path="admin/account" element={<Account />} />
 
 
