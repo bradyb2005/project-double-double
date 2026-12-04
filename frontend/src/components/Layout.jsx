@@ -73,10 +73,12 @@ export default function Layout() {
       document.documentElement.dataset.hue = 'gold'
     } else if (isRestaurantOwner) {
       document.documentElement.dataset.hue = 'cobalt'
+    } else if (isDriver) {
+      document.documentElement.dataset.hue = 'pine'
     } else {
       document.documentElement.dataset.hue = 'rubric'
     }
-  }, [isAdmin, isRestaurantOwner])
+  }, [isAdmin, isRestaurantOwner, isDriver])
   function onUserUpdated(updated) {
     userRevision.current += 1
     setProfile({ token, user: updated })
