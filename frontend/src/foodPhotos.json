@@ -158,5 +158,37 @@
   "author": "Specialty Bakery",
   "license": "Used with permission",
   "page": "https://specialtybakery.ca/bakery/sweets/"
+ },
+ "bna-smash-burgers": {
+  "restaurant": "BNA Burger",
+  "src": "/food/smash-burgers.avif",
+  "title": "Smash Burgers",
+  "author": "BNA Burger",
+  "license": "Used with permission",
+  "page": ""
+ },
+ "bna-chicken-supreme": {
+  "restaurant": "BNA Burger",
+  "src": "/food/chicken-supreme.avif",
+  "title": "Chicken Supreme",
+  "author": "BNA Burger",
+  "license": "Used with permission",
+  "page": ""
+ },
+ "bna-fries": {
+  "restaurant": "BNA Burger",
+  "src": "/food/fries.avif",
+  "title": "Fries",
+  "author": "BNA Burger",
+  "license": "Used with permission",
+  "page": ""
+ },
+ "bna-chicken-strips": {
+  "restaurant": "BNA Burger",
+  "src": "/food/chicken-strips.avif",
+  "title": "Chicken Strips",
+  "author": "BNA Burger",
+  "license": "Used with permission",
+  "page": ""
  }
 }
