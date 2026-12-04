@@ -60,6 +60,7 @@ export const registerUser = (data) =>
 export const loginUser = (data) =>
   request('/login', { method: 'POST', body: JSON.stringify(data) })
 export const getUser = (id) => request(`/users/${id}`)
+export const getUsers = () => request('/users')
 export const updateUser = (id, data) =>
   request(`/users/${id}`, { method: 'PUT', body: JSON.stringify(data) })
 // Cart and checkout. The cart holds only ids and quantities; names and prices come from the menu.
