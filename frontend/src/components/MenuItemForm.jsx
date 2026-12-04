@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Field from './Field'
+import ImageUpload from './ImageUpload'
 
 const EMPTY_ITEM = { name: '', price: '', category: '', description: '', image: '', availability: true }
 
@@ -49,7 +50,7 @@ export default function MenuItemForm({ initial = EMPTY_ITEM, categories = [], su
         name: values.name.trim(),
         price: Number(values.price),
         category: selectedCategory,
-        image: values.image.trim(),
+        image: values.image ?? '',
         availability: values.availability,
         description: values.description.trim() || null,
       })
@@ -64,7 +65,7 @@ export default function MenuItemForm({ initial = EMPTY_ITEM, categories = [], su
       <Field label="Name" required {...bind('name')} />
       <Field label="Price (CAD)" type="number" inputMode="decimal" min="0" step="0.01" placeholder="9.50" required {...bind('price')} />
       <div className="field">
-        <span className="field__label">Category</span>
+        <span className="label">Category</span>
         <div className="stack" style={{ '--stack': 'var(--s-2)' }}>
           {categories.map((category) => (
             <label className="check" key={category}>
@@ -100,7 +101,14 @@ export default function MenuItemForm({ initial = EMPTY_ITEM, categories = [], su
         {errors.category && <span className="field__err" role="alert">{errors.category}</span>}
       </div>
       <Field label="Description (optional)" as="textarea" rows={4} {...bind('description')} />
-      <Field label="Image URL (optional)" type="url" placeholder="https://" {...bind('image')} />
+      <ImageUpload
+        current={initial.image || null}
+        onChange={(image) => setValues((v) => ({ ...v, image: image ?? '' }))}
+        label="Photo (optional)"
+        hint="PNG, JPG, or other image format. Recommended: landscape image, at least 600px wide."
+        ariaLabel="Upload menu item photo"
+        previewAlt="Menu item photo preview"
+      />
       <label className="check">
         <input
           type="checkbox" checked={values.availability}
