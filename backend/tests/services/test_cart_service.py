@@ -56,6 +56,15 @@ class TestAddToCart:
         assert any(item.item_id == 1 for item in updated_cart.items)
         assert updated_cart.subtotal == 5.99
 
+    def test_add_to_cart_rounds_half_cent_price_up(self, cart_service, restaurant_repository):
+        restaurants = restaurant_repository.get_all_restaurants()
+        restaurants[0]["menu"][0]["price"] = 1.005
+        restaurant_repository.save_restaurants(restaurants)
+
+        updated_cart = cart_service.add_to_cart(1, item_id=1, restaurant_id=1, quantity=1)
+
+        assert updated_cart.subtotal == 1.01
+
     def test_add_to_cart_different_restaurant_raises(self, cart_service):
         cart_service.add_to_cart(1, item_id=1, restaurant_id=1, quantity=1)
 
