@@ -1,181 +1,231 @@
 [
     {
-        "id": 1,
-        "name": "A&W",
-        "cuisine": "Burgers",
-        "phone": "250-763-5552",
-        "rating": 4.0,
-        "address": "2703 Hwy 97 N",
-        "postalcode": "V1X4J8",
-        "location": {
-            "city": "Kelowna",
-            "province": "BC"
-        },
-        "menu": [
-            {
-                "id": 1,
-                "name": "Teen Burger",
-                "description": "Wendy's favourite: bacon, cheddar cheese, lettuce, tomato, onion, pickles, and house sauce on a beef patty.",
-                "price": 8.49,
-                "category": "Burgers",
-                "image": "",
-                "availability": true
-            },
-            {
-                "id": 2,
-                "name": "Papa Burger",
-                "description": "Two beef patties topped with cheese, onions, pickles, and A&W classic sauce.",
-                "price": 9.79,
-                "category": "Burgers",
-                "image": "",
-                "availability": true
-            },
-            {
-                "id": 3,
-                "name": "Hand-Breaded Onion Rings",
-                "description": "Thick-cut onion rings hand-breaded and fried golden, served with a side of seasoning.",
-                "price": 3.99,
-                "category": "Sides",
-                "image": "",
-                "availability": true
-            },
-            {
-                "id": 4,
-                "name": "A&W Root Beer",
-                "description": "Classic draft root beer served ice cold in a frosty mug.",
-                "price": 2.29,
-                "category": "Drinks",
-                "image": "",
-                "availability": true
-            },
-            {
-                "id": 5,
-                "name": "Russet Thick-Cut Fries",
-                "description": "Sea-salted thick-cut fries cooked in Trans-Fat free canola oil.",
-                "price": 3.49,
-                "category": "Sides",
-                "image": "",
-                "availability": true
-            }
-        ]
-    },
-    {
         "id": 2,
-        "name": "Arashi Ramen",
-        "cuisine": "Ramen",
-        "phone": "236-970-8695",
-        "rating": 4.8,
-        "address": "1884 Dayton St",
-        "postalcode": "V1Y7W6",
+        "name": "Steve's Pok\u00e9 Bar",
+        "cuisine": "Pok\u00e9",
+        "phone": "778-484-7653",
+        "rating": 0.0,
+        "address": "2-1945 Dilworth Dr",
+        "postalcode": "V1Y0M2",
         "location": {
             "city": "Kelowna",
             "province": "BC"
         },
         "menu": [
             {
-                "id": 1,
-                "name": "Tonkotsu Ramen",
-                "description": "Rich 12-hour pork bone broth with chashu pork, soft egg, green onion, and wood ear mushrooms.",
-                "price": 16.95,
-                "category": "Mains",
-                "image": "",
-                "availability": true
+                "category": "Signature Bowls",
+                "items": [
+                    {
+                        "id": 6,
+                        "name": "Shoyu a Good Time",
+                        "description": "Shoyu ahi tuna over rice with corn, edamame, imitation crab, wakame, pickled ginger, sesame and shoyu sauce.",
+                        "price": 23.05,
+                        "category": "Signature Bowls",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 7,
+                        "name": "California Dreamin'",
+                        "description": "Shoyu salmon over rice with corn, edamame, imitation crab, wakame, pickled ginger, sesame and shoyu sauce.",
+                        "price": 23.05,
+                        "category": "Signature Bowls",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 10,
+                        "name": "Spicy Musubi Bowl",
+                        "description": "Shoyu Spam over rice with corn, edamame, imitation crab, pineapple, pickled ginger, seaweed, sesame, shoyu and spicy mayo.",
+                        "price": 23.05,
+                        "category": "Signature Bowls",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 9,
+                        "name": "No Swimmin'",
+                        "description": "Shoyu tofu and avocado over rice with corn, edamame, imitation crab, wakame, pickled ginger, sesame and shoyu sauce.",
+                        "price": 23.05,
+                        "category": "Signature Bowls",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 8,
+                        "name": "Toona Spicy",
+                        "description": "Spicy mayo ahi tuna over rice with corn, edamame, imitation crab, wakame, pickled ginger and sesame.",
+                        "price": 23.05,
+                        "category": "Signature Bowls",
+                        "image": "",
+                        "availability": true
+                    }
+                ]
             },
             {
-                "id": 2,
-                "name": "Spicy Miso Ramen",
-                "description": "Miso broth with chili oil, ground pork, corn, bean sprouts, and a marinated soft egg.",
-                "price": 17.5,
-                "category": "Mains",
-                "image": "",
-                "availability": true
+                "category": "Drinks",
+                "items": [
+                    {
+                        "id": 12,
+                        "name": "Steve's Hawaii Fruit Tea",
+                        "description": "Jasmine green tea with pineapple, orange and grapefruit flavours. 20 oz.",
+                        "price": 6.1,
+                        "category": "Drinks",
+                        "image": "",
+                        "availability": true
+                    }
+                ]
             },
             {
-                "id": 3,
-                "name": "Chicken Karaage",
-                "description": "Japanese fried chicken thigh marinated in ginger and soy, served with house mayo.",
-                "price": 8.95,
-                "category": "Starters",
-                "image": "",
-                "availability": true
-            },
-            {
-                "id": 4,
-                "name": "Pork Gyoza",
-                "description": "Six pan-fried pork and cabbage dumplings with ponzu dipping sauce.",
-                "price": 7.25,
-                "category": "Starters",
-                "image": "",
-                "availability": true
-            },
-            {
-                "id": 5,
-                "name": "Donburi Chicken Bowl",
-                "description": "Grilled chicken thigh over steamed rice with teriyaki glaze and sesame seeds.",
-                "price": 14.5,
-                "category": "Mains",
-                "image": "",
-                "availability": true
+                "category": "Sides",
+                "items": [
+                    {
+                        "id": 11,
+                        "name": "Steve's Snacker",
+                        "description": "Limited-time spicy ahi tuna tartare on ponzu rice, topped with seaweed, green onion and spicy mayo.",
+                        "price": 7.0,
+                        "category": "Sides",
+                        "image": "",
+                        "availability": true
+                    }
+                ]
             }
-        ]
+        ],
+        "logo": "/logos/steves-poke-bar.jpg"
     },
     {
-        "id": 3,
-        "name": "Cantina Del Centro",
-        "cuisine": "Mexican",
-        "phone": "778-484-0887",
-        "rating": 4.3,
-        "address": "271 Bernard Ave",
-        "postalcode": "V1Y6N2",
+        "id": 4,
+        "name": "Halfmoon Pizzeria",
+        "cuisine": "Pizza",
+        "phone": "778-484-6999",
+        "rating": 0.0,
+        "address": "5-538 Yates Rd",
+        "postalcode": "V1V2V1",
         "location": {
             "city": "Kelowna",
             "province": "BC"
         },
         "menu": [
             {
-                "id": 1,
-                "name": "Carne Asada Tacos",
-                "description": "Three grilled steak tacos with cilantro, onion, salsa verde, and lime on corn tortillas.",
-                "price": 12.75,
-                "category": "Tacos",
-                "image": "",
-                "availability": true
+                "category": "Pizza",
+                "items": [
+                    {
+                        "id": 1,
+                        "name": "Pepperoni Pizza (10 inch)",
+                        "description": "Tomato sauce, mozzarella and pepperoni.",
+                        "price": 17.0,
+                        "category": "Pizza",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 2,
+                        "name": "Meat Lover (10 inch)",
+                        "description": "Tomato sauce, ham, pepperoni, Italian sausage, bacon and beef.",
+                        "price": 17.0,
+                        "category": "Pizza",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 3,
+                        "name": "Vegetarian (10 inch)",
+                        "description": "Tomato sauce, onions, green peppers, mushrooms, tomatoes, olives and pineapple.",
+                        "price": 17.0,
+                        "category": "Pizza",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 4,
+                        "name": "Halfmoon House Special (10 inch)",
+                        "description": "Tomato sauce, salami, pepperoni, onions, green peppers, beef and mushrooms.",
+                        "price": 17.0,
+                        "category": "Pizza",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 5,
+                        "name": "Everything Pizza (10 inch)",
+                        "description": "Tomato sauce, ham, pepperoni, salami, beef, bacon, mushrooms, green peppers, olives, pineapple, tomatoes and onions.",
+                        "price": 19.0,
+                        "category": "Pizza",
+                        "image": "",
+                        "availability": true
+                    }
+                ]
+            }
+        ],
+        "logo": "/logos/halfmoon.png"
+    },
+    {
+        "id": 5,
+        "name": "Specialty Bakery",
+        "cuisine": "Bakery",
+        "phone": "250-765-5822",
+        "rating": 0.0,
+        "address": "833 Finns Rd",
+        "postalcode": "V1X5B8",
+        "location": {
+            "city": "Kelowna",
+            "province": "BC"
+        },
+        "menu": [
+            {
+                "category": "Pastries",
+                "items": [
+                    {
+                        "id": 1,
+                        "name": "Kelownut",
+                        "description": "A glazed croissant-style doughnut filled with vanilla cream.",
+                        "price": 4.49,
+                        "category": "Pastries",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 2,
+                        "name": "Glazed Donut",
+                        "description": "A freshly baked glazed doughnut.",
+                        "price": 2.49,
+                        "category": "Pastries",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 3,
+                        "name": "Cinnamon Bun",
+                        "description": "A cinnamon bun finished with a sweet glaze.",
+                        "price": 4.99,
+                        "category": "Pastries",
+                        "image": "",
+                        "availability": true
+                    }
+                ]
             },
             {
-                "id": 2,
-                "name": "Baja Fish Tacos",
-                "description": "Crispy battered fish, cabbage slaw, chipotle crema, and pickled onion, three per order.",
-                "price": 13.5,
-                "category": "Tacos",
-                "image": "",
-                "availability": true
-            },
-            {
-                "id": 3,
-                "name": "Carnitas Burrito",
-                "description": "Slow-braised pork, refried beans, rice, pico de gallo, and cheese wrapped in a flour tortilla.",
-                "price": 14.25,
-                "category": "Burritos",
-                "image": "",
-                "availability": true
-            },
-            {
-                "id": 4,
-                "name": "Chips and Guacamole",
-                "description": "House-made tortilla chips with fresh guacamole and salsa roja.",
-                "price": 6.5,
-                "category": "Sides",
-                "image": "",
-                "availability": true
-            },
-            {
-                "id": 5,
-                "name": "Horchata",
-                "description": "Rice and cinnamon agua fresca served over ice.",
-                "price": 3.75,
-                "category": "Drinks",
-                "image": "",
-                "availability": true
+                "category": "Cakes and Bars",
+                "items": [
+                    {
+                        "id": 4,
+                        "name": "Carrot Cake",
+                        "description": "A slice of carrot cake.",
+                        "price": 6.99,
+                        "category": "Cakes and Bars",
+                        "image": "",
+                        "availability": true
+                    },
+                    {
+                        "id": 5,
+                        "name": "Nanaimo Bar",
+                        "description": "A chocolate and cookie crumb base with vanilla filling and chocolate glaze.",
+                        "price": 3.99,
+                        "category": "Cakes and Bars",
+                        "image": "",
+                        "availability": true
+                    }
+                ]
             }
         ]
     }

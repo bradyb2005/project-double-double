@@ -78,6 +78,15 @@ def restaurants_json(tmp_path):
                     "category": "Pasta",
                     "image": "",
                     "availability": True
+                },
+                {
+                    "id": 3,
+                    "name": "Test Dessert",
+                    "description": "A test dessert",
+                    "price": 7.99,
+                    "category": "Dessert",
+                    "image": "",
+                    "availability": True
                 }
             ]
         },

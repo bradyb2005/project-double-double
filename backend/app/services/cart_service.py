@@ -26,7 +26,24 @@ class CartService:
         for item in cart.items:
             if restaurant is None:
                 raise ValueError("Restaurant not found")
-            menu_item = next((i for i in restaurant.get("menu", []) if i["id"] == item.item_id), None)
+            
+            menu = restaurant.get("menu", [])
+            menu_item = None
+            
+            # Check if menu is grouped by category
+            if menu and isinstance(menu[0], dict) and "category" in menu[0] and "items" in menu[0]:
+                # Grouped structure: search through all items in all categories
+                for group in menu:
+                    for it in group.get("items", []):
+                        if it["id"] == item.item_id:
+                            menu_item = it
+                            break
+                    if menu_item:
+                        break
+            else:
+                # Flat structure: search directly
+                menu_item = next((i for i in menu if i["id"] == item.item_id), None)
+            
             if menu_item is None:
                 raise ValueError(f"Menu item with ID {item.item_id} not found in restaurant {restaurant_id}")
             total += _money(menu_item["price"]) * item.quantity
@@ -36,12 +53,29 @@ class CartService:
         restaurant = self.restaurant_repository.get_restaurant_by_id(restaurant_id)
         if restaurant is None:
             raise ValueError("Restaurant not found")
-        menu_item = next((i for i in restaurant.get("menu", []) if i["id"] == item_id), None)
-        if menu_item is None:
-            raise ValueError(f"Menu item with ID {item_id} not found in restaurant {restaurant_id}")
-        if not menu_item.get("availability", True):
-            raise ValueError(f"Menu item with ID {item_id} is not available")
-        return menu_item
+        if not restaurant.get("is_active", True):
+            raise ValueError(f"Restaurant with ID {restaurant_id} is not active")
+        
+        menu = restaurant.get("menu", [])
+        
+        # Check if menu is grouped by category
+        if menu and isinstance(menu[0], dict) and "category" in menu[0] and "items" in menu[0]:
+            # Grouped structure: search through all items in all categories
+            for group in menu:
+                for item in group.get("items", []):
+                    if item["id"] == item_id:
+                        if not item.get("availability", True):
+                            raise ValueError(f"Menu item with ID {item_id} is not available")
+                        return item
+        else:
+            # Flat structure: search directly
+            menu_item = next((i for i in menu if i["id"] == item_id), None)
+            if menu_item is not None:
+                if not menu_item.get("availability", True):
+                    raise ValueError(f"Menu item with ID {item_id} is not available")
+                return menu_item
+        
+        raise ValueError(f"Menu item with ID {item_id} not found in restaurant {restaurant_id}")
 
     def require_active_user(self, user_id: int) -> None:
         user = self.user_repository.get_user_by_id(user_id)
@@ -100,6 +134,8 @@ class CartService:
 
         for item in cart.items:
             if item.item_id == item_id:
+                if new_quantity > item.quantity:
+                    self.get_available_menu_item(item.restaurant_id, item.item_id)
                 item.quantity = CartItem(
                     item_id=item.item_id,
                     restaurant_id=item.restaurant_id,

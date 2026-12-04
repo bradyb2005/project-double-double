@@ -80,11 +80,13 @@ def clear_user_cart_before_test(user_repository):
 class TestIntegrationCustomerWorkflow:
     """Full integration tests demonstrating the complete customer workflow."""
 
-    def test_saved_utc_hours_control_checkout(self, client, auth_headers, monkeypatch):
+    def test_saved_utc_hours_control_checkout(self, client, auth_headers, user_repository, monkeypatch):
+        user_repository.update_user(1, {"role": "restaurant", "restaurant_id": 1})
         hours = {"Monday": [{"open": "22:00", "close": "02:00"}]}
-        response = client.put("/restaurants/update/1", json={"hours_of_operation": hours})
+        response = client.put("/restaurants/update/1", json={"hours_of_operation": hours}, headers=auth_headers)
         assert response.status_code == 200
         assert client.get("/restaurants/1").json()["hours_of_operation"] == hours
+        user_repository.update_user(1, {"role": "customer", "restaurant_id": None})
         response = client.post(
             "/users/1/cart/items",
             json={"item_id": 1, "quantity": 1, "restaurant_id": 1},

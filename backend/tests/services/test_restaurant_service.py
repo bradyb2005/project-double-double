@@ -44,7 +44,7 @@ class TestFetchRestaurantMenu:
     def test_fetch_restaurant_menu_with_known_id(self, restaurant_service):
         menu = restaurant_service.fetch_restaurant_menu(1)
         assert isinstance(menu, list)
-        assert [item["name"] for item in menu] == ["Test Soup", "Test Pasta"]
+        assert [item["name"] for item in menu] == ["Test Soup", "Test Pasta", "Test Dessert"]
 
     def test_fetch_restaurant_menu_empty(self, restaurant_service):
         assert restaurant_service.fetch_restaurant_menu(2) == []
@@ -173,3 +173,20 @@ class TestSearchAndFilterRestaurants:
         filters = restaurant_filter(search="NonExistentPlace")
         results = restaurant_service.search_and_filter_restaurants(filters)
         assert len(results) == 0
+
+class TestReorderMenu:
+    def test_reorder_menu_success(self, restaurant_service):
+        restaurant_id = 1
+        item_ids = [2, 1, 3]
+        reordered_menu = restaurant_service.reorder_menu(restaurant_id, item_ids)
+        assert [item["id"] for item in reordered_menu] == item_ids
+
+    def test_reorder_menu_invalid_ids(self, restaurant_service):
+        restaurant_id = 1
+        item_ids = [1, 2, 4]  # Assuming 4 is not a valid item ID
+        try:
+            restaurant_service.reorder_menu(restaurant_id, item_ids)
+        except ValueError as e:
+            assert str(e) == "Invalid item IDs provided"
+        else:
+            assert False, "Expected ValueError for invalid item IDs"

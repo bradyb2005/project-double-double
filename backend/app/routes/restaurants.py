@@ -1,5 +1,12 @@
+from app.core.dependencies import require_restaurant_creator, require_restaurant_owner
 from app.schemas.error import ErrorResponse, HealthStatus
-from app.schemas.menu_item import ItemCreate, ItemRead, ItemUpdate, ItemUpdated
+from app.schemas.menu_item import (
+    ItemCreate,
+    ItemRead,
+    ItemUpdate,
+    ItemUpdated,
+    MenuReorder,
+)
 from app.schemas.restaurant import (
     RestaurantCreate,
     RestaurantFilter,
@@ -17,6 +24,8 @@ RestaurantId = Path(description="ID of the restaurant")
 ItemId = Path(description="ID of the menu item, unique within its restaurant")
 
 service_dependency = Depends(RestaurantService)
+restaurant_creator_dependency = Depends(require_restaurant_creator)
+restaurant_owner_dependency = Depends(require_restaurant_owner)
 
 @router.get(
     "/health",
@@ -62,9 +71,17 @@ def get_restaurants(
     ),
     status_code=status.HTTP_201_CREATED,
     response_model=RestaurantWithMenu,
-    responses={400: {"model": ErrorResponse, "description": "Empty required field, bad phone number or bad postal code"}},
+    responses={
+        400: {"model": ErrorResponse, "description": "Empty required field, bad phone number or bad postal code"},
+        401: {"description": "Authentication required"},
+        403: {"description": "Restaurant owner role required"},
+    },
 )
-def create_restaurant(restaurant: RestaurantCreate, service: RestaurantService = service_dependency):
+def create_restaurant(
+    restaurant: RestaurantCreate,
+    current_user=restaurant_creator_dependency,
+    service: RestaurantService = service_dependency,
+):
     try:
         return service.create_restaurant(restaurant)
     except ValueError as e:
@@ -84,6 +101,7 @@ def get_menu_items(restaurant_id: int = RestaurantId, service: RestaurantService
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
+
 @router.post(
     "/restaurants/{restaurant_id}/menu",
     tags=["Menu"],
@@ -95,11 +113,47 @@ def get_menu_items(restaurant_id: int = RestaurantId, service: RestaurantService
     ),
     status_code=status.HTTP_201_CREATED,
     response_model=ItemRead,
-    responses={400: {"model": ErrorResponse, "description": "Restaurant not found, empty name, price not above 0 or invalid category"}},
+    responses={
+        400: {"model": ErrorResponse, "description": "Restaurant not found, empty name, price not above 0 or invalid category"},
+        401: {"description": "Authentication required"},
+        403: {"description": "Restaurant ownership required"},
+    },
 )
-def create_menu_item(item: ItemCreate, restaurant_id: int = RestaurantId, service: RestaurantService = service_dependency):
+def create_menu_item(
+    item: ItemCreate,
+    restaurant_id: int = RestaurantId,
+    current_user=restaurant_owner_dependency,
+    service: RestaurantService = service_dependency,
+):
     try:
         return service.create_menu_item(restaurant_id, item)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+@router.put(
+    "/restaurants/{restaurant_id}/menu/reorder",
+    tags=["Menu"],
+    summary="Reorder menu items",
+    description=(
+        "Reorders the menu items of a restaurant based on the provided list of item IDs. "
+        "All existing menu items must be included in the list."
+    ),
+    response_model=list[ItemRead],
+    response_model_exclude_unset=True,
+    responses={
+        400: {"model": ErrorResponse, "description": "Restaurant not found or invalid item IDs"},
+        401: {"description": "Authentication required"},
+        403: {"description": "Restaurant ownership required"},
+    },
+)
+def reorder_menu_items(
+    reorder: MenuReorder,
+    restaurant_id: int = RestaurantId,
+    current_user=restaurant_owner_dependency,
+    service: RestaurantService = service_dependency,
+):
+    try:
+        return service.reorder_menu(restaurant_id, reorder.item_ids)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
@@ -113,12 +167,17 @@ def create_menu_item(item: ItemCreate, restaurant_id: int = RestaurantId, servic
     ),
     response_model=ItemUpdated,
     response_model_exclude_unset=True,
-    responses={400: {"model": ErrorResponse, "description": "Restaurant or item not found, or an invalid value (empty name, price not above 0, invalid category)"}},
+    responses={
+        400: {"model": ErrorResponse, "description": "Restaurant or item not found, or an invalid value (empty name, price not above 0, invalid category)"},
+        401: {"description": "Authentication required"},
+        403: {"description": "Restaurant ownership required"},
+    },
 )
 def update_menu_item(
     item: ItemUpdate,
     restaurant_id: int = RestaurantId,
     item_id: int = ItemId,
+    current_user=restaurant_owner_dependency,
     service: RestaurantService = service_dependency,
 ):
     try:
@@ -151,11 +210,16 @@ def get_all_restaurant_names(service: RestaurantService = service_dependency):
     ),
     status_code=status.HTTP_200_OK,
     response_model=RestaurantWithMenu,
-    responses={404: {"model": ErrorResponse, "description": "Restaurant not found, or the phone number or postal code is invalid"}},
+    responses={
+        404: {"model": ErrorResponse, "description": "Restaurant not found, or the phone number or postal code is invalid"},
+        401: {"description": "Authentication required"},
+        403: {"description": "Restaurant ownership required"},
+    },
 )
 def update_restaurant_by_id(
     restaurant: RestaurantUpdate,
     restaurant_id: int = RestaurantId,
+    current_user=restaurant_owner_dependency,
     service: RestaurantService = service_dependency,
 ):
     try:

@@ -5,9 +5,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from app.repositories.order_repository import OrderRepository
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.repositories.user_repository import UserRepository
-from app.schemas.order import CustomerDetails, OrderCreate
+from app.schemas.order import CustomerDetails, OrderCreate, OrderStatus
 from app.services.cart_service import CartService
-from app.schemas.order import OrderStatus
 
 CENT = Decimal("0.01")
 
@@ -156,14 +155,30 @@ class OrderValidator:
 
         validated_items = []
         for cart_item in cart.items:
-            menu_item = next(
-                (
-                    item
-                    for item in restaurant.get("menu", [])
-                    if item.get("id") == cart_item.item_id
-                ),
-                None,
-            )
+            menu = restaurant.get("menu", [])
+            menu_item = None
+            
+            # Check if menu is grouped by category
+            if menu and isinstance(menu[0], dict) and "category" in menu[0] and "items" in menu[0]:
+                # Grouped structure: search through all items in all categories
+                for group in menu:
+                    for it in group.get("items", []):
+                        if it.get("id") == cart_item.item_id:
+                            menu_item = it
+                            break
+                    if menu_item:
+                        break
+            else:
+                # Flat structure: search directly
+                menu_item = next(
+                    (
+                        item
+                        for item in menu
+                        if item.get("id") == cart_item.item_id
+                    ),
+                    None,
+                )
+            
             if menu_item is None:
                 raise ValueError(
                     f"Item with ID {cart_item.item_id} not found in restaurant "
@@ -287,7 +302,7 @@ class OrderService:
             pst=totals["pst"],
             service_charge=totals["service_charge"],
             total_price=totals["total_price"],
-            status="pending",
+            status=OrderStatus.PENDING,
             created_at=datetime.now(UTC),
         )
 
@@ -310,6 +325,28 @@ class OrderService:
         if order is None or order.get("customer_id") != user_id:
             raise ValueError(f"Order with ID {order_id} not found.")
         return order
+
+    def get_all_orders(self):
+        orders = self.order_repository.get_all_orders()
+        return sorted(
+            orders,
+            key=lambda order: (order.get("created_at", ""), order.get("id", 0)),
+            reverse=True,
+        )
+
+    def get_restaurant_orders(self, restaurant_id: int):
+        if hasattr(self.order_repository, "get_orders_by_restaurant_id"):
+            orders = self.order_repository.get_orders_by_restaurant_id(restaurant_id)
+        else:
+            orders = [
+                order for order in self.order_repository.get_all_orders()
+                if order.get("restaurant_id") == restaurant_id
+            ]
+        return sorted(
+            orders,
+            key=lambda order: (order.get("created_at", ""), order.get("id", 0)),
+            reverse=True,
+        )
 
     def update_order_status(self, order_id: int, new_status: OrderStatus):
         order = self.order_repository.get_order_by_id(order_id)
