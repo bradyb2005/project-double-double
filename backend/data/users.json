@@ -1,89 +1,111 @@
 [
-  {
-    "id": 1,
-    "role": "customer",
-    "firstname": "Brady",
-    "lastname": "Bracken",
-    "email": "bradyryanbracken@gmail.com",
-    "phone": "2508638425",
-    "address": {
-      "street": "613 Clifton Court",
-      "city": "Kelowna",
-      "province": "BC",
-      "postalcode": "V1V0B7"
-    },
-    "is_active": true,
-    "password_hash": "$2b$12$e1xOnh3Mk7n5.RA.5E0ys.az/ZEbZqjJ5P1ATStPup3Pi8p/VUsx6",
-    "created_at": "2026-11-05T20:41:00Z",
-    "last_updated": "2026-11-05T20:41:00Z",
-    "cart": {
-      "items": [
-        {
-          "item_id": 1,
-          "restaurant_id": 1,
-          "quantity": 2
+    {
+        "id": 1,
+        "role": "customer",
+        "firstname": "Brady",
+        "lastname": "Bracken",
+        "email": "bradyryanbracken@gmail.com",
+        "phone": "2508638425",
+        "address": {
+            "street": "613 Clifton Court",
+            "city": "Kelowna",
+            "province": "BC",
+            "postalcode": "V1V0B7"
         },
-        {
-          "item_id": 2,
-          "restaurant_id": 1,
-          "quantity": 1
+        "is_active": true,
+        "password_hash": "$2b$12$e1xOnh3Mk7n5.RA.5E0ys.az/ZEbZqjJ5P1ATStPup3Pi8p/VUsx6",
+        "created_at": "2026-11-05T20:41:00Z",
+        "last_updated": "2026-11-05T20:41:00Z",
+        "cart": {
+            "items": [
+                {
+                    "item_id": 1,
+                    "restaurant_id": 1,
+                    "quantity": 2
+                },
+                {
+                    "item_id": 2,
+                    "restaurant_id": 1,
+                    "quantity": 1
+                }
+            ]
         }
-      ]
+    },
+    {
+        "id": 2,
+        "role": "customer",
+        "firstname": "Customer",
+        "lastname": "Test",
+        "email": "customer.test@example.com",
+        "phone": null,
+        "address": {
+            "street": "100 Test Street",
+            "city": "Kelowna",
+            "province": "BC",
+            "postalcode": "V1Y1Y1"
+        },
+        "is_active": true,
+        "password_hash": "$2b$12$0FH3wXNVdgFAL6o5wPI08OFJdJXV9MO6ADCEOywnjC3r9PZ8Pjggy",
+        "created_at": "2026-11-11T00:00:00Z",
+        "last_updated": "2026-12-04T03:43:39.951470+00:00",
+        "cart": {
+            "items": [],
+            "subtotal": 0.0
+        }
+    },
+    {
+        "id": 3,
+        "role": "restaurant",
+        "restaurant_id": 1,
+        "firstname": "Restaurant",
+        "lastname": "Test",
+        "email": "restaurant.test@example.com",
+        "phone": null,
+        "address": {
+            "street": "200 Test Street",
+            "city": "Kelowna",
+            "province": "BC",
+            "postalcode": "V1Y1Y1"
+        },
+        "is_active": true,
+        "password_hash": "$2b$12$DMDNzkWg2a/aPEO3CCLFqObAyCp5FLyOqz9v.jcKTsMyfmbm2vX9G",
+        "created_at": "2026-11-11T00:00:00Z",
+        "last_updated": "2026-11-11T00:00:00Z"
+    },
+    {
+        "id": 4,
+        "role": "admin",
+        "firstname": "Admin",
+        "lastname": "Test",
+        "email": "admin.test@example.com",
+        "phone": null,
+        "address": {
+            "street": "300 Test Street",
+            "city": "Kelowna",
+            "province": "BC",
+            "postalcode": "V1Y1Y1"
+        },
+        "is_active": true,
+        "password_hash": "$2b$12$HbWJ108c4gW.yP9kM0.cj.pb.gLsUNbExxjL4RH69JNE5b5cwl4Be",
+        "created_at": "2026-11-11T00:00:00Z",
+        "last_updated": "2026-11-11T00:00:00Z"
+    },
+    {
+        "id": 5,
+        "role": "driver",
+        "firstname": "Driver",
+        "lastname": "Test",
+        "email": "driver.test@example.com",
+        "phone": null,
+        "address": {
+            "street": "im driving street",
+            "city": "Kelowna",
+            "province": "BC",
+            "postalcode": "V1V1V1"
+        },
+        "is_active": true,
+        "password_hash": "$2b$12$501sLj/TtFxiR8gk5mIBCuSBxUlF5vhBr2gisJT8nZZSNGJR7nhGa",
+        "created_at": "2026-12-04T03:36:38.660818Z",
+        "last_updated": "2026-12-04T03:36:38.660838Z"
     }
-  },
-  {
-    "id": 2,
-    "role": "customer",
-    "firstname": "Customer",
-    "lastname": "Test",
-    "email": "customer.test@example.com",
-    "phone": null,
-    "address": {
-      "street": "100 Test Street",
-      "city": "Kelowna",
-      "province": "BC",
-      "postalcode": "V1Y1Y1"
-    },
-    "is_active": true,
-    "password_hash": "$2b$12$0FH3wXNVdgFAL6o5wPI08OFJdJXV9MO6ADCEOywnjC3r9PZ8Pjggy",
-    "created_at": "2026-11-11T00:00:00Z",
-    "last_updated": "2026-11-11T00:00:00Z"
-  },
-  {
-    "id": 3,
-    "role": "restaurant",
-    "restaurant_id": 1,
-    "firstname": "Restaurant",
-    "lastname": "Test",
-    "email": "restaurant.test@example.com",
-    "phone": null,
-    "address": {
-      "street": "200 Test Street",
-      "city": "Kelowna",
-      "province": "BC",
-      "postalcode": "V1Y1Y1"
-    },
-    "is_active": true,
-    "password_hash": "$2b$12$DMDNzkWg2a/aPEO3CCLFqObAyCp5FLyOqz9v.jcKTsMyfmbm2vX9G",
-    "created_at": "2026-11-11T00:00:00Z",
-    "last_updated": "2026-11-11T00:00:00Z"
-  },
-  {
-    "id": 4,
-    "role": "admin",
-    "firstname": "Admin",
-    "lastname": "Test",
-    "email": "admin.test@example.com",
-    "phone": null,
-    "address": {
-      "street": "300 Test Street",
-      "city": "Kelowna",
-      "province": "BC",
-      "postalcode": "V1Y1Y1"
-    },
-    "is_active": true,
-    "password_hash": "$2b$12$HbWJ108c4gW.yP9kM0.cj.pb.gLsUNbExxjL4RH69JNE5b5cwl4Be",
-    "created_at": "2026-11-11T00:00:00Z",
-    "last_updated": "2026-11-11T00:00:00Z"
-  }
 ]

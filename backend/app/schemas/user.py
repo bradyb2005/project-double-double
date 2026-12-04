@@ -34,6 +34,7 @@ class UserRole(str, Enum):
     CUSTOMER = "customer"
     RESTAURANT = "restaurant"
     ADMIN = "admin"
+    DRIVER = "driver"
 
 class UserBase(BaseModel):
     """Shared fields across all User schemas.

@@ -1112,3 +1112,24 @@
 - **Influence:** Generated the report API functions, a shared `Reports` component with the three report sections, a `RequireRole` gate that only shows a page to the matching account type, an owner Reports page for the signed-in restaurant, an admin Reports page with an "All restaurants" or single-restaurant picker, an Admin role with its own navigation, and links to the reports from the account page.
 - **Validation:** `npm run lint` and `npm run build` pass. Ran the app with sample orders and checked the admin page for all restaurants and for one restaurant, the restaurant account's page, the account page links, and the signed-out, customer and wrong-role states in headless Chrome at desktop width, with no console errors.
 - **PR:** #103
+
+### Entry: Driver role, DriverService and delivery endpoints
+
+- **Date:** Thursday, December 3
+- **Student(s):** @Lxamwastaken
+- **Artifacts:** `backend/app/schemas/user.py`, `backend/app/schemas/order.py`, `backend/app/services/driver_service.py`, `backend/app/routes/deliveries.py`, `backend/app/main.py`, `backend/tests/services/test_driver_service.py`, `backend/tests/routes/test_delivery_routes.py`
+- **Label:**
+  - [ ] AI-GENERATED 🤖
+  - [x] AI-ASSISTED 🤝
+  - [ ] AI-REVISED ✍️
+  - [ ] NO-AI ❌
+- **AI Tool Used:**
+  - [ ] Gemini <img src="https://shorturl.at/aT3Bx" width="16" align="top 60%"/>
+  - [ ] ChatGPT <img src="https://shorturl.at/BmeCK" width="16" align="top 60%"/>
+  - [x] Claude <img src="https://shorturl.at/pAFE7" width="16" align="top 60%"/>
+  - [ ] Copilot <img src="https://shorturl.at/P9VwD" width="16" align="top 60%"/>
+  - [ ] Other: ____
+- **Purpose:** Issue #92 adds a driver role and a service that lets drivers view available deliveries, accept an order and complete their own deliveries. The driver frontend (#93) needs HTTP endpoints for this.
+- **Influence:** Assisted the `DRIVER` role, the `driver_id` field on orders, `DriverService` (available deliveries, history, accept, complete), the `DriverDelivery` response schema, the four delivery routes and the service and route tests. A driver only sees delivery-pending orders and their own deliveries, and responses never include customer details, items or prices. 
+- **Validation:** Ran `python -m pytest`, and all tests pass.
+- **PR:** #109

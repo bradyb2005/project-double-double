@@ -37,7 +37,17 @@ class OrderCreate(BaseModel):
     service_charge: float = Field(..., ge=0, description="Service charge (10% of subtotal)")
     total_price: float = Field(..., gt=0, description="Subtotal plus GST, PST and service charge")
     status: OrderStatus = OrderStatus.PENDING
+    driver_id: int | None = Field(default=None, description="ID of the driver delivering the order")
     created_at: datetime
 
 class Order(OrderCreate):
     id: int
+
+
+class DriverDelivery(BaseModel):
+    """What a driver is allowed to see about an order: no customer details, items or prices."""
+    id: int
+    restaurant_id: int
+    status: OrderStatus
+    driver_id: int | None = None
+    created_at: datetime
