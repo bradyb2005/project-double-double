@@ -9,6 +9,7 @@ import Cart from './pages/customer/Cart'
 import Orders from './pages/customer/Orders'
 import OrderTracker from './pages/customer/OrderTracker'
 import OrderConfirmation from './pages/customer/OrderConfirmation'
+import Deliveries from './pages/driver/Deliveries'
 import Dashboard from './pages/owner/Dashboard'
 import OwnerMenu from './pages/owner/OwnerMenu'
 import ReorderMenu from './pages/owner/ReorderMenu'
@@ -40,6 +41,8 @@ export default function App() {
         <Route path="customer/orders" element={<Orders />} />
         <Route path="customer/orders/:orderId" element={<OrderTracker />} />
         <Route path="customer/orders/confirmation/:orderId" element={<OrderConfirmation />} />
+        <Route path="driver" element={<Deliveries />} />
+        <Route path="driver/account" element={<Account />} />
         
         <Route path="owner" element={<Dashboard />} />
         <Route path="owner/account" element={<Account />} />
@@ -56,6 +59,8 @@ export default function App() {
         <Route path="admin/orders" element={<AdminOrders />} />
         <Route path="admin/users" element={<AdminUsers />} />
         <Route path="admin/account" element={<Account />} />
+
+
 
 
         <Route path="credits" element={<Credits />} />

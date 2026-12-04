@@ -54,13 +54,16 @@ export default function Layout() {
   const accountName = user?.id === userId ? `${user.firstname} ${user.lastname}`.trim() : ''
   const isRestaurantOwner = Boolean(signedIn && user?.role === 'restaurant')
   const isAdmin = Boolean(signedIn && user?.role === 'admin')
-  const homePath = isAdmin ? '/admin' : isRestaurantOwner ? '/owner' : '/'
+  const isDriver = Boolean(signedIn && user?.role === 'driver')
+  const homePath = isAdmin ? '/admin' : isRestaurantOwner ? '/owner' : isDriver ? '/driver' : '/'
   const isOwnerRoute = pathname === '/owner' || pathname.startsWith('/owner/')
   const ownerAllowed = user?.role === 'restaurant' || user?.role === 'admin'
   const role = isAdmin
     ? 'admin'
     : isRestaurantOwner
     ? 'owner'
+    : isDriver
+    ? 'driver'
     : pathname.replace(/\/+$/, '') === '/credits'
       ? (state?.creditsRole === 'owner' ? 'owner' : 'customer')
       : (roleOf(pathname) ?? 'customer')
@@ -106,13 +109,18 @@ export default function Layout() {
     if (isAdmin && (pathname.startsWith('/customer') || pathname.startsWith('/owner'))) {
       navigate(pathname.endsWith('/account') ? '/admin/account' : '/admin', { replace: true })
     }
-  }, [isAdmin, isRestaurantOwner, pathname, navigate])
+        // Drivers only see driver pages.
+    if (isDriver && (pathname.startsWith('/customer') || pathname.startsWith('/owner') || pathname.startsWith('/admin'))) {
+      navigate(pathname.endsWith('/account') ? '/driver/account' : '/driver', { replace: true })
+    }
+  }, [isAdmin, isDriver, isRestaurantOwner, pathname, navigate])
+ 
 
   // New route starts at the top.
   useEffect(() => { if (!window.location.hash) window.scrollTo(0, 0) }, [pathname])
 
   const accountLink = signedIn
-    ? { to: isAdmin ? '/admin/account' : isRestaurantOwner ? '/owner/account' : '/customer/account', label: 'My account' }
+    ? { to: isAdmin ? '/admin/account' : isRestaurantOwner ? '/owner/account' : isDriver ? '/driver/account' : '/customer/account', label: 'My account' }
     : { to: '/login', label: 'Sign in' }
 
   function signOut() {

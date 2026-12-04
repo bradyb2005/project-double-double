@@ -8,6 +8,7 @@ const TEST_ACCOUNTS = [
   { label: 'Fill customer test account', email: 'customer.test@example.com', password: 'SecurePassword123!' },
   { label: 'Fill restaurant test account', email: 'restaurant.test@example.com', password: 'SecurePassword123!' },
   { label: 'Fill admin test account', email: 'admin.test@example.com', password: 'SecurePassword123!' },
+  { label: 'Fill driver test account', email: 'driver.test@example.com', password: 'SecurePassword123!' },
 ]
 
 export default function Login() {
@@ -58,7 +59,9 @@ export default function Login() {
       if (user?.role === 'restaurant') {
         if (user.restaurant_id) setManagedRestaurant(user.restaurant_id)
         navigate('/owner', { replace: true })
-      } else {
+        } else if (user.role === 'driver') {
+          navigate('/driver', { replace: true })
+        } else {
         navigate('/customer', { replace: true })
       }
     } catch (requestError) {
