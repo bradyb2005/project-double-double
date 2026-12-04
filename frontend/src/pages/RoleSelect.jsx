@@ -4,6 +4,7 @@ import { ROLES } from '../roles'
 const ABOUT = {
   customer: ['Browse restaurants, fill a cart, place an order and follow it to your door.', 'rings'],
   owner: ['Manage your restaurant: take orders, keep the menu current, add new dishes.', 'grid'],
+  admin: ['See revenue, popular items and order activity across every restaurant.', 'bars'],
 }
 
 export default function RoleSelect() {
@@ -26,7 +27,7 @@ export default function RoleSelect() {
             {Object.entries(ROLES).map(([key, role], i) => (
               <Link className="feature feature--link" to={`/${key}`} key={key}>
                 <span className="eyebrow"><b>#{i + 1}</b>{role.label}</span>
-                <h2 className="h3">{{ customer: 'I am hungry', owner: 'I run a kitchen' }[key]}</h2>
+                <h2 className="h3">{{ customer: 'I am hungry', owner: 'I run a kitchen', admin: 'I run the platform' }[key]}</h2>
                 <p className="small muted measure">{ABOUT[key][0]}</p>
                 <div className={`plate plate--${ABOUT[key][1]}`} aria-hidden="true" />
               </Link>

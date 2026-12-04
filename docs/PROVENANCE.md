@@ -1091,3 +1091,24 @@
 - **Influence:** Askeed ChatGPT to review the tests I had written and check that they accurately test what I expected and understood them to cover. Modified some of the tests I had written to mach better syntax recieved from ChatGPT and joined several tests together so that they iterated over the whole life cycle instead of testing each combination.
 - **Validation:** Manually reviewed and tested each one changed. All tests passed and correctly validated scenarios. 
 - **PR:** #99
+
+### Entry: Frontend reporting views
+
+- **Date:** Thursday, December 3
+- **Student(s):** @advvaith
+- **Artifacts:** `frontend/src/api.js`, `frontend/src/roles.js`, `frontend/src/App.jsx`, `frontend/src/components/Reports.jsx`, `frontend/src/components/RequireRole.jsx`, `frontend/src/pages/owner/OwnerReports.jsx`, `frontend/src/pages/admin/AdminReports.jsx`, `frontend/src/pages/customer/Account.jsx`, `frontend/src/pages/RoleSelect.jsx`
+- **Label:**
+  - [x] AI-GENERATED 🤖
+  - [ ] AI-ASSISTED 🤝
+  - [ ] AI-REVISED ✍️
+  - [ ] NO-AI ❌
+- **AI Tool Used:**
+  - [ ] Gemini <img src="https://shorturl.at/aT3Bx" width="16" align="top 60%"/>
+  - [ ] ChatGPT <img src="https://shorturl.at/BmeCK" width="16" align="top 60%"/>
+  - [x] Claude <img src="https://shorturl.at/pAFE7" width="16" align="top 60%"/>
+  - [ ] Copilot <img src="https://shorturl.at/P9VwD" width="16" align="top 60%"/>
+  - [ ] Other: ____
+- **Purpose:** Issue #96 requires read-only report views for restaurant and admin accounts: revenue, most-ordered menu items and order counts by status.
+- **Influence:** Generated the report API functions, a shared `Reports` component with the three report sections, a `RequireRole` gate that only shows a page to the matching account type, an owner Reports page for the signed-in restaurant, an admin Reports page with an "All restaurants" or single-restaurant picker, an Admin role with its own navigation, and links to the reports from the account page.
+- **Validation:** `npm run lint` and `npm run build` pass. Ran the app with sample orders and checked the admin page for all restaurants and for one restaurant, the restaurant account's page, the account page links, and the signed-out, customer and wrong-role states in headless Chrome at desktop width, with no console errors.
+- **PR:** #103
