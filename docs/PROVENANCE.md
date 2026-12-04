@@ -1133,3 +1133,24 @@
 - **Influence:** Assisted the `DRIVER` role, the `driver_id` field on orders, `DriverService` (available deliveries, history, accept, complete), the `DriverDelivery` response schema, the four delivery routes and the service and route tests. A driver only sees delivery-pending orders and their own deliveries, and responses never include customer details, items or prices. 
 - **Validation:** Ran `python -m pytest`, and all tests pass.
 - **PR:** #109
+
+### Entry: Driver frontend
+
+- **Date:** Thursday, December 3
+- **Student(s):** @Lxamwastaken
+- **Artifacts:** `frontend/src/pages/driver/Deliveries.jsx`, `frontend/src/api.js`, `frontend/src/roles.js`, `frontend/src/App.jsx`, `frontend/src/components/Layout.jsx`, `frontend/src/pages/Login.jsx`
+- **Label:**
+  - [x] AI-GENERATED 🤖
+  - [ ] AI-ASSISTED 🤝
+  - [ ] AI-REVISED ✍️
+  - [ ] NO-AI ❌
+- **AI Tool Used:**
+  - [ ] Gemini <img src="https://shorturl.at/aT3Bx" width="16" align="top 60%"/>
+  - [ ] ChatGPT <img src="https://shorturl.at/BmeCK" width="16" align="top 60%"/>
+  - [x] Claude <img src="https://shorturl.at/pAFE7" width="16" align="top 60%"/>
+  - [ ] Copilot <img src="https://shorturl.at/P9VwD" width="16" align="top 60%"/>
+  - [ ] Other: ____
+- **Purpose:** Issue #93 requires a frontend for the driver role: available deliveries, delivery progress, delivery history and user settings, with no customer details or order contents.
+- **Influence:** Generated the driver page and API functions, and showed how to wire the driver role into the existing nav, routes, redirects and login. I applied the code and adapted it to the existing admin and owner role handling in `Layout.jsx` and `Login.jsx`.
+- **Validation:** `npm run lint` and `npm run build` pass. Ran the app against the backend: signed in as a driver, accepted and completed a delivery, and checked history and the customer login.
+- **PR:** #111

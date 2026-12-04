@@ -16,6 +16,10 @@ export const ROLES = {
       { to: '/owner/reports', label: 'Reports' },
     ],
   },
+    driver: {
+    label: 'Driver',
+    nav: [{ to: '/driver', label: 'Deliveries', end: true }],
+  },
   admin: {
     label: 'Admin',
     nav: [

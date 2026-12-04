@@ -129,3 +129,10 @@ export const formatRating = (r) => (hasRating(r) ? `${Number(r).toFixed(1)} of 5
 export const reorderMenu = (id, itemIds) =>
   request(`/restaurants/${id}/menu/reorder`, { method: 'PUT', body: JSON.stringify({ item_ids: itemIds }) })
 
+// Driver deliveries. The backend never returns customer details or order contents here.
+export const getDeliveries = (userId) => request(`/users/${userId}/deliveries`)
+export const getDeliveryHistory = (userId) => request(`/users/${userId}/deliveries/history`)
+export const acceptDelivery = (userId, orderId) =>
+  request(`/users/${userId}/deliveries/${orderId}/accept`, { method: 'POST' })
+export const completeDelivery = (userId, orderId) =>
+  request(`/users/${userId}/deliveries/${orderId}/complete`, { method: 'POST' })
