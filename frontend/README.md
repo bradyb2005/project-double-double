@@ -42,7 +42,8 @@ Sign in at `/login` (or register at `/register`). The app sends each user to the
 | `/owner/reports` | Reports for the owner's restaurants | `/reports/*` |
 | `/admin` | Reports across all restaurants | `/reports/*` |
 | `/admin/orders` | Every order | `GET /orders` |
-| `/admin/users` | User list | `GET /users` |
+| `/admin/users` | User list; edit any user's details, role and active status | `GET /users`, `PUT /admin/users/{id}` |
+| `/admin/restaurants` | Active restaurants; assign owners, and open any restaurant in the owner pages to edit it | `GET /restaurants`, `PUT /admin/restaurants/{id}/owner` |
 | `/admin/account` | Admin profile | `GET/PUT /users/{id}` |
 | `/credits` | Photo credits | |
 
