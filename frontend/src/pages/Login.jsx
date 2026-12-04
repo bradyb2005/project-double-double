@@ -21,7 +21,7 @@ export default function Login() {
     if (getAccessToken()) {
       navigate('/customer/account')
     }
-  }, [])
+  }, [navigate])
 
   function fillAccount(account) {
     setEmail(account.email)
