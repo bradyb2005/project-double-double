@@ -47,6 +47,14 @@
   "license": "Used with permission",
   "page": "https://halfmoonpizzeria.com/product/everything-pizza/"
  },
+ "bna-logo": {
+  "restaurant": "BNA Burger",
+  "src": "/logos/bna-burger.jpg",
+  "title": "BNA Burger logo",
+  "author": "BNA Burger",
+  "license": "User-provided logo",
+  "page": ""
+ },
  "steves-logo": {
   "restaurant": "Steve's Poké Bar",
   "src": "/logos/steves-poke-bar.jpg",
