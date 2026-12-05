@@ -1175,3 +1175,24 @@
 - **Influence:** Asked Claude on what the standard practice for this kind ofs stuff is. New menu items get the highest existing ID plus one, so erasing the newest item would let the next new item reuse its ID. Carts still holding that ID would then check out the wrong item, and the popular-items report would merge the two item sales. I chose to hide removed items with "active": false since checkout already rejects inactive items and the ID is never reused.
 - **Validation:** Reviewed both options against the existing code before choosing. Ran pytest, and all tests pass.
 - **PR:** #115
+
+### Entry: Frontend Dockerfile and nginx config
+
+- **Date:** Friday, December 4
+- **Student(s):** @advvaith
+- **Artifacts:** `frontend/Dockerfile`, `frontend/nginx.conf`
+- **Label:**
+  - [x] AI-GENERATED 🤖
+  - [ ] AI-ASSISTED 🤝
+  - [ ] AI-REVISED ✍️
+  - [ ] NO-AI ❌
+- **AI Tool Used:**
+  - [ ] Gemini <img src="https://shorturl.at/aT3Bx" width="16" align="top 60%"/>
+  - [ ] ChatGPT <img src="https://shorturl.at/BmeCK" width="16" align="top 60%"/>
+  - [x] Claude <img src="https://shorturl.at/pAFE7" width="16" align="top 60%"/>
+  - [ ] Copilot <img src="https://shorturl.at/P9VwD" width="16" align="top 60%"/>
+  - [ ] Other: ____
+- **Purpose:** Issue #118 requires the app to run with docker compose up, with the frontend served by nginx and /api requests forwarded to the backend container.
+- **Influence:** Generated the frontend Dockerfile and nginx config. The Dockerfile builds the React app with Node, then serves the built files with nginx. The nginx config forwards /api/ requests to the backend service with the /api prefix removed, the same way the Vite dev server does, and serves index.html for app routes so refreshing a page such as /owner/menu works.
+- **Validation:** Ran docker compose up --build in a separate copy of the repo. Checked that the home page and /owner/menu load on refresh, API requests go through /api, signing in works, and the owner menu loads in the browser with no console errors.
+- **PR:** #118
