@@ -1154,3 +1154,24 @@
 - **Influence:** Generated the driver page and API functions, and showed how to wire the driver role into the existing nav, routes, redirects and login. I applied the code and adapted it to the existing admin and owner role handling in `Layout.jsx` and `Login.jsx`.
 - **Validation:** `npm run lint` and `npm run build` pass. Ran the app against the backend: signed in as a driver, accepted and completed a delivery, and checked history and the customer login.
 - **PR:** #111
+
+### Entry: Choosing how menu items are removed
+
+- **Date:** Friday, December 4
+- **Student(s):** @advvaith
+- **Artifacts:** `backend/app/routes/restaurants.py`, `backend/app/services/restaurant_service.py`, `backend/app/services/cart_service.py`
+- **Label:**
+  - [ ] AI-GENERATED 🤖
+  - [x] AI-ASSISTED 🤝
+  - [ ] AI-REVISED ✍️
+  - [ ] NO-AI ❌
+- **AI Tool Used:**
+  - [ ] Gemini <img src="https://shorturl.at/aT3Bx" width="16" align="top 60%"/>
+  - [ ] ChatGPT <img src="https://shorturl.at/BmeCK" width="16" align="top 60%"/>
+  - [x] Claude <img src="https://shorturl.at/pAFE7" width="16" align="top 60%"/>
+  - [ ] Copilot <img src="https://shorturl.at/P9VwD" width="16" align="top 60%"/>
+  - [ ] Other: ____
+- **Purpose:** Issue #97 requires restaurants to be able to remove items from their menu.  I needed to decide whether a removed item should be erased from the restaurant data file or kept and hidden.
+- **Influence:** Asked Claude on what the standard practice for this kind ofs stuff is. New menu items get the highest existing ID plus one, so erasing the newest item would let the next new item reuse its ID. Carts still holding that ID would then check out the wrong item, and the popular-items report would merge the two item sales. I chose to hide removed items with "active": false since checkout already rejects inactive items and the ID is never reused.
+- **Validation:** Reviewed both options against the existing code before choosing. Ran pytest, and all tests pass.
+- **PR:** #115
