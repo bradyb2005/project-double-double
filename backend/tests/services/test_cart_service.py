@@ -119,6 +119,14 @@ class TestAddToCart:
 
         assert cart_service.get_cart(1).items == []
 
+    def test_add_to_cart_removed_item_raises(self, cart_service, restaurant_repository):
+        restaurants = restaurant_repository.get_all_restaurants()
+        restaurants[0]["menu"][1]["active"] = False
+        restaurant_repository.save_restaurants(restaurants)
+
+        with pytest.raises(ValueError, match="not available"):
+            cart_service.add_to_cart(1, item_id=2, restaurant_id=1, quantity=1)
+
     def test_add_to_cart_available_item_still_works_when_another_is_unavailable(
         self, cart_service, restaurant_repository
     ):

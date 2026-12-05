@@ -98,8 +98,8 @@ class RestaurantService:
             flattened = []
             for group in menu:
                 flattened.extend(group.get("items", []))
-            return flattened
-        return menu
+            return self._visible(flattened)
+        return self._visible(menu)
 
     def create_menu_item(self, restaurant_id: int, item: ItemCreate):
         restaurant = self.repository.get_restaurant_by_id(restaurant_id)
@@ -185,9 +185,13 @@ class RestaurantService:
             for group in menu:
                 flattened.extend(group.get("items", []))
             restaurant_copy = restaurant.copy()
-            restaurant_copy["menu"] = flattened
+            restaurant_copy["menu"] = self._visible(flattened)
             return restaurant_copy
-        return restaurant
+        return {**restaurant, "menu": self._visible(menu)}
+
+    @staticmethod
+    def _visible(items: list) -> list:
+        return [item for item in items if item.get("active", True)]
 
     def search_and_filter_restaurants(self, filter: RestaurantFilter) -> list[dict]:
         restaurants = self.repository.get_all_restaurants()
@@ -284,7 +288,7 @@ class RestaurantService:
             all_items = menu
         
         # Verify all item IDs exist
-        existing_ids = {item["id"] for item in all_items}
+        existing_ids = {item["id"] for item in self._visible(all_items)}
         provided_ids = set(item_ids)
         
         if provided_ids != existing_ids:
@@ -295,11 +299,12 @@ class RestaurantService:
         
         # Reorder items based on provided IDs
         reordered_items = [item_map[item_id] for item_id in item_ids]
+        stored_items = reordered_items + [item for item in all_items if not item.get("active", True)]
         
         # If menu was grouped, reorganize by category
         if is_grouped:
             categories_map = {}
-            for item in reordered_items:
+            for item in stored_items:
                 category = item.get("category", "Other")
                 if category not in categories_map:
                     categories_map[category] = []
@@ -308,7 +313,24 @@ class RestaurantService:
             # Rebuild grouped structure
             restaurant["menu"] = [{"category": cat, "items": items} for cat, items in categories_map.items()]
         else:
-            restaurant["menu"] = reordered_items
+            restaurant["menu"] = stored_items
         
         self.repository.save_restaurants(restaurants)
         return reordered_items
+
+    def delete_menu_item(self, restaurant_id: int, item_id: int):
+        restaurants = self.repository.get_all_restaurants()
+        restaurant = next((r for r in restaurants if r["id"] == restaurant_id), None)
+        if restaurant is None:
+            raise ValueError("Restaurant not found")
+
+        menu = restaurant.get("menu", [])
+        is_grouped = menu and isinstance(menu[0], dict) and "category" in menu[0] and "items" in menu[0]
+        items = [item for group in menu for item in group.get("items", [])] if is_grouped else menu
+        menu_item = next((item for item in items if item["id"] == item_id and item.get("active", True)), None)
+        if menu_item is None:
+            raise ValueError("Menu item not found")
+
+        menu_item["active"] = False
+        self.repository.save_restaurants(restaurants)
+        return menu_item
