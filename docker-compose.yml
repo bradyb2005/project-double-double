@@ -1,9 +1,20 @@
+# Starts the full app from the release images (double-double-backend:m3 and
+# double-double-frontend:m3). Load them first with `docker load -i backend-m3.tar`
+# and `docker load -i frontend-m3.tar`, then run `docker compose up`.
+# The build: sections are only used by the team to rebuild the images.
 services:
   backend:
+    image: double-double-backend:m3
+    platform: linux/amd64
     build: ./backend
-    env_file: .env
+    environment:
+      # Demo-only signing key so the release runs with no extra setup.
+      # Set SECRET_KEY in your shell to override it.
+      SECRET_KEY: ${SECRET_KEY:-double-double-m3-demo-secret-not-for-production}
     volumes:
-      - ./backend/data:/app/data
+      # Starts as a copy of the demo data baked into the image and keeps
+      # changes across restarts. `docker compose down -v` resets it.
+      - backend-data:/app/data
     ports:
       - "8000:8000"
     healthcheck:
@@ -13,9 +24,14 @@ services:
       retries: 10
 
   frontend:
+    image: double-double-frontend:m3
+    platform: linux/amd64
     build: ./frontend
     ports:
       - "8080:80"
     depends_on:
       backend:
         condition: service_healthy
+
+volumes:
+  backend-data:

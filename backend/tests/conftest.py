@@ -172,16 +172,16 @@ def override_restaurant_dependency(restaurant_service):
 def valid_user_payload():
     """Returns valid raw user data for testing."""
     return {
-        "firstname": "Brady",
-        "lastname": "Bracken",
+        "firstname": "Customer",
+        "lastname": "Test",
         "password": "SecurePassword123!",
-        "email": "bradyryanbracken@gmail.com",
-        "phone": "2508638425",
+        "email": "customer.test@example.com",
+        "phone": None,
         "address": {
-            "street": "613 Clifton Court",
+            "street": "100 Test Street",
             "city": "Kelowna",
             "province": "BC",
-            "postalcode": "V1V0B7"
+            "postalcode": "V1Y1Y1"
         },
         "is_active": True,
         "cart": {
