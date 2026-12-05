@@ -55,6 +55,8 @@ export const createMenuItem = (id, data) =>
 // The PUT response holds only the fields that were sent, so callers should refetch the menu.
 export const updateMenuItem = (id, itemId, data) =>
   request(`/restaurants/${id}/menu/${itemId}`, { method: 'PUT', body: JSON.stringify(data) })
+export const deleteMenuItem = (id, itemId) =>
+  request(`/restaurants/${id}/menu/${itemId}`, { method: 'DELETE' })
 export const registerUser = (data) =>
   request('/users', { method: 'POST', body: JSON.stringify(data) })
 export const loginUser = (data) =>

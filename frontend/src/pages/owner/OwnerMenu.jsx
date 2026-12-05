@@ -1,10 +1,54 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getMenu } from '../../api'
+import { deleteMenuItem, getMenu } from '../../api'
 import { useFetch } from '../../useFetch'
 import ManagedRestaurant from '../../components/ManagedRestaurant'
 import MenuItemRow from '../../components/MenuItemRow'
 import { Empty, ErrorState, Loading } from '../../components/States'
+
+function ItemActions({ restaurantId, item, onRemoved }) {
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function remove() {
+    setBusy(true)
+    setError('')
+    try {
+      await deleteMenuItem(restaurantId, item.id)
+      onRemoved()
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
+  }
+
+  if (confirming) {
+    return (
+      <div className="stack" style={{ '--stack': 'var(--s-2)' }}>
+        <p className="small" role="alert">Remove {item.name} from the menu?</p>
+        <div className="btn-row btn-row--tight">
+          <button className="btn btn--sm" type="button" disabled={busy} onClick={remove}>
+            {busy ? 'Removing' : 'Yes, remove it'}
+          </button>
+          <button className="btn btn--sm btn--ghost" type="button" disabled={busy} onClick={() => setConfirming(false)}>
+            Keep it
+          </button>
+        </div>
+        {error && <p className="small" role="alert">{error}</p>}
+      </div>
+    )
+  }
+
+  return (
+    <div className="btn-row btn-row--tight">
+      <Link className="link small" to={`/owner/restaurants/${restaurantId}/menu/${item.id}/edit`} aria-label={`Edit ${item.name}`}>Edit</Link>
+      <button className="btn btn--sm btn--ghost" type="button" aria-label={`Remove ${item.name}`} onClick={() => setConfirming(true)}>
+        Remove
+      </button>
+    </div>
+  )
+}
 
 function MenuManager({ restaurant }) {
   const menu = useFetch(() => getMenu(restaurant.id), [restaurant.id])
@@ -51,7 +95,7 @@ function MenuManager({ restaurant }) {
               {items.map((item) => (
                 <MenuItemRow
                   key={`${restaurant.id}-${item.id}`} item={item} category={category}
-                  action={<Link className="link small" to={`/owner/restaurants/${restaurant.id}/menu/${item.id}/edit`} aria-label={`Edit ${item.name}`}>Edit</Link>}
+                  action={<ItemActions restaurantId={restaurant.id} item={item} onRemoved={menu.reload} />}
                 />
               ))}
             </ul>
