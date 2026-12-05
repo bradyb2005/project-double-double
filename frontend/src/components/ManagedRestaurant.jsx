@@ -16,7 +16,7 @@ export default function ManagedRestaurant({ children }) {
   const isOwner = outlet.user?.role === 'restaurant'
   const owned = isOwner ? ownedRestaurantIds(outlet.user) : []
   const { managedId } = useDemo()
-  const activeId = isOwner ? (owned.includes(managedId) ? managedId : owned[0] ?? null) : managedId
+  const activeId = isOwner ? (owned.length === 1 ? owned[0] : owned.includes(managedId) ? managedId : null) : managedId
   const { data, error, loading, reload } = useFetch(
     () => (activeId ? getRestaurant(activeId) : Promise.resolve(null)), [activeId],
   )
