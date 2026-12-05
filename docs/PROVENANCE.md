@@ -179,6 +179,7 @@
   - [ ] AI-GENERATED 🤖
   - [ ] AI-ASSISTED 🤝
   - [x] AI-REVISED ✍️
+- **PR:** #33
 
 ### Entry: Search/Filter tests creation
 - **Date:** Thursday, Oct 15th
@@ -1006,7 +1007,7 @@
 
 ---
 
-## Milestone 3
+## Milestone 3 - Release
 
 ### Entry: Order validation and checkout refactor
 
@@ -1027,7 +1028,7 @@
 - **Purpose:** Draft issue #88's order validation changes and refactor checkout to separate responsibilities.
 - **Influence:** Copilot added restaurant activity and operating-hours fields, customer and restaurant checks, menu item activity validation, and tests. It then separated availability, validation, and pricing into components and refactored checkout to coordinate them. Current menu prices were already recalculated at checkout.
 - **Validation:** Ran `cd backend && ../.venv/bin/python -m pytest -q`; 256 tests passed. This verifies the existing tests, not every operating-hours edge case.
-- **PR:** Not yet assigned.
+- **PR:** #98
 
 ### Entry: Fixed UTC restaurant hours
 
@@ -1048,7 +1049,7 @@
 - **Purpose:** Store weekly restaurant hours in fixed UTC and validate them at checkout.
 - **Influence:** Copilot added UTC schedule validation, overnight handling, documentation, and tests. It also drafted frontend controls and conversion, which were removed to keep issue #88 backend-only. The fixed UTC choice means local times shift when daylight saving changes.
 - **Validation:** `cd backend && ../.venv/bin/python -m pytest -q` passed 269 tests.
-- **PR:** Not yet assigned.
+- **PR:** #98
 
 ### Entry: Validate orders before persistence
 
@@ -1069,7 +1070,7 @@
 - **Purpose:** Validate the order structure before saving or clearing the cart.
 - **Influence:** Copilot added an `OrderCreate` schema shared with the existing response schema, used it during checkout, and added a test for invalid order data.
 - **Validation:** `cd backend && ../.venv/bin/python -m pytest tests/services/test_order_service.py tests/routes/test_order_routes.py tests/routes/test_integration_workflow.py tests/repositories/test_order_repository.py -q` passed 69 tests.
-- **PR:** Not yet assigned.
+- **PR:** #98
 
 ### Entry: Test revisions for order lifecycle
 
@@ -1196,6 +1197,7 @@
 - **Influence:** Generated the frontend Dockerfile and nginx config. The Dockerfile builds the React app with Node, then serves the built files with nginx. The nginx config forwards /api/ requests to the backend service with the /api prefix removed, the same way the Vite dev server does, and serves index.html for app routes so refreshing a page such as /owner/menu works.
 - **Validation:** Ran docker compose up --build in a separate copy of the repo. Checked that the home page and /owner/menu load on refresh, API requests go through /api, signing in works, and the owner menu loads in the browser with no console errors.
 - **PR:** #119
+
 ### Entry: M3 release packaging (release images, docs/milestone3)
 
 - **Date:** Friday, December 4
@@ -1215,4 +1217,4 @@
 - **Purpose:** The M3 Dockerized release is pass/fail: the Teaching Team runs the submitted image .tar files with our compose file and will not rebuild images, edit configuration or create files. The compose file built from source and needed a hand-made `.env`, and the demo data was not in the backend image.
 - **Influence:** Generated the changes. Compose now names the images (`double-double-backend:m3`, `double-double-frontend:m3`) so loaded images are used, pins `linux/amd64`, sets a demo `SECRET_KEY` default instead of requiring `.env`, and keeps data in a named volume seeded from the image. The backend image now includes the demo data. nginx allows request bodies up to 20 MB because logo and menu photo uploads are base64 JSON and went over nginx's 1 MB default. Added `build-release.sh` to build and save `backend-m3.tar` and `frontend-m3.tar`, bundle them with the compose file and a README into `double-double-m3.zip`, and sync `docs/milestone3`, plus deployment, configuration, demo account and demo scenario docs.
 - **Validation:** Checked the demo scenarios in the docs against the checkout, order status and menu item code. Built both images for linux/amd64 without attestations, saved `backend-m3.tar` (69 MB) and `frontend-m3.tar` (33 MB), deleted the local images, then loaded the tars and ran `docker compose up --no-build` from a folder holding only the two tars and `docker-compose.yml`, with no `.env`. The frontend loaded, `/api/health` answered through nginx, all four demo accounts signed in, a customer checkout created an order that was still there after restarting the backend, and a 2 MB request was no longer rejected by nginx.
-- **PR:** TBD
+- **PR:** #120
