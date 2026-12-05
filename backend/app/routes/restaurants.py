@@ -194,6 +194,32 @@ def update_menu_item(
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail=str(e))
 
+@router.delete(
+    "/restaurants/{restaurant_id}/menu/{item_id}",
+    tags=["Menu"],
+    summary="Remove a menu item",
+    description=(
+        "Removes an item from a restaurant's menu and returns it. "
+        "The item is hidden rather than erased, so its ID is never given to a new item."
+    ),
+    response_model=ItemRead,
+    responses={
+        401: {"description": "Authentication required"},
+        403: {"description": "Restaurant ownership required"},
+        404: {"model": ErrorResponse, "description": "Restaurant or item not found, or the item was already removed"},
+    },
+)
+def delete_menu_item(
+    restaurant_id: int = RestaurantId,
+    item_id: int = ItemId,
+    current_user=restaurant_owner_dependency,
+    service: RestaurantService = service_dependency,
+):
+    try:
+        return service.delete_menu_item(restaurant_id, item_id)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
 # /restaurants/names must be defined before /restaurants/{id}, or "names" is parsed as an id
 @router.get(
     "/restaurants/names",

@@ -34,6 +34,7 @@ class TestOpenApiSchema:
             ("POST", "/restaurants"): "400",
             ("POST", "/restaurants/{restaurant_id}/menu"): "400",
             ("PUT", "/restaurants/{restaurant_id}/menu/{item_id}"): "400",
+            ("DELETE", "/restaurants/{restaurant_id}/menu/{item_id}"): "404",
             ("PUT", "/restaurants/update/{restaurant_id}"): "404",
             ("GET", "/reports/revenue"): "403",
             ("GET", "/reports/popular-items"): "403",

@@ -64,14 +64,14 @@ class CartService:
             for group in menu:
                 for item in group.get("items", []):
                     if item["id"] == item_id:
-                        if not item.get("availability", True):
+                        if not item.get("availability", True) or not item.get("active", True):
                             raise ValueError(f"Menu item with ID {item_id} is not available")
                         return item
         else:
             # Flat structure: search directly
             menu_item = next((i for i in menu if i["id"] == item_id), None)
             if menu_item is not None:
-                if not menu_item.get("availability", True):
+                if not menu_item.get("availability", True) or not menu_item.get("active", True):
                     raise ValueError(f"Menu item with ID {item_id} is not available")
                 return menu_item
         

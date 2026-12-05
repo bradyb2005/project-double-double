@@ -199,6 +199,29 @@ class TestRestaurantAuthorization:
         response = client.put("/restaurants/1/menu/1", json={"price": 12.5}, headers=owner_headers)
         assert response.status_code == 200
 
+class TestDeleteMenuItemRoute:
+    def test_delete_menu_item_requires_auth(self, client):
+        response = client.delete("/restaurants/1/menu/1")
+        assert response.status_code == 401
+
+    def test_delete_menu_item_rejects_customer(self, client, auth_headers):
+        response = client.delete("/restaurants/1/menu/1", headers=auth_headers)
+        assert response.status_code == 403
+
+    def test_delete_menu_item_rejects_other_owner(self, client, owner_headers):
+        response = client.delete("/restaurants/2/menu/1", headers=owner_headers)
+        assert response.status_code == 403
+
+    def test_delete_menu_item_allows_owner(self, client, owner_headers):
+        response = client.delete("/restaurants/1/menu/1", headers=owner_headers)
+        assert response.status_code == 200
+        assert response.json()["id"] == 1
+        assert [item["id"] for item in client.get("/restaurants/1/menu").json()] == [2, 3]
+
+    def test_delete_unknown_menu_item_returns_404(self, client, owner_headers):
+        response = client.delete("/restaurants/1/menu/9999", headers=owner_headers)
+        assert response.status_code == 404
+
 class TestReorderMenuRoute:
     def test_reorder_menu_requires_auth(self, client):
         """Reorder menu should require authentication"""

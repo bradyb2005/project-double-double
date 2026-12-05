@@ -143,3 +143,68 @@ class TestCreateMenuItemGroupedStructure:
         assert result["id"] is not None
         assert result["name"] == valid_menu_item_create.name
         assert result["category"] == valid_menu_item_create.category
+
+class TestDeleteMenuItem:
+    def test_delete_hides_item_from_menu(self, restaurant_service):
+        removed = restaurant_service.delete_menu_item(1, 2)
+
+        assert removed["id"] == 2
+        assert [item["id"] for item in restaurant_service.fetch_restaurant_menu(1)] == [1, 3]
+
+    def test_delete_is_saved_to_file(self, restaurant_service):
+        restaurant_service.delete_menu_item(1, 2)
+
+        stored = restaurant_service.repository.get_restaurant_by_id(1)["menu"]
+        assert next(item for item in stored if item["id"] == 2)["active"] is False
+
+    def test_deleted_item_is_hidden_from_details_and_list(self, restaurant_service, restaurant_filter):
+        restaurant_service.delete_menu_item(1, 2)
+
+        details = restaurant_service.fetch_restaurant_details(1)
+        listed = restaurant_service.search_and_filter_restaurants(restaurant_filter())[0]
+        assert [item["id"] for item in details["menu"]] == [1, 3]
+        assert [item["id"] for item in listed["menu"]] == [1, 3]
+
+    def test_delete_from_grouped_menu(self, restaurant_service):
+        restaurants = restaurant_service.repository.get_all_restaurants()
+        restaurants[1]["menu"] = [
+            {"category": "Bowls", "items": [{"id": 1, "name": "Bowl", "price": 14.5, "category": "Bowls", "image": ""}]},
+            {"category": "Drinks", "items": [{"id": 2, "name": "Tea", "price": 3.25, "category": "Drinks", "image": ""}]},
+        ]
+        restaurant_service.repository.save_restaurants(restaurants)
+
+        restaurant_service.delete_menu_item(2, 2)
+
+        assert [item["id"] for item in restaurant_service.fetch_restaurant_menu(2)] == [1]
+        stored = restaurant_service.repository.get_restaurant_by_id(2)["menu"]
+        assert stored[1]["items"][0]["active"] is False
+
+    def test_new_item_does_not_reuse_deleted_id(self, restaurant_service, valid_menu_item_create):
+        restaurant_service.delete_menu_item(1, 3)
+
+        created = restaurant_service.create_menu_item(1, valid_menu_item_create)
+
+        assert created["id"] == 4
+
+    def test_delete_already_deleted_item_raises(self, restaurant_service):
+        restaurant_service.delete_menu_item(1, 2)
+
+        with pytest.raises(ValueError, match="Menu item not found"):
+            restaurant_service.delete_menu_item(1, 2)
+
+    def test_delete_unknown_item_raises(self, restaurant_service):
+        with pytest.raises(ValueError, match="Menu item not found"):
+            restaurant_service.delete_menu_item(1, 9999)
+
+    def test_delete_unknown_restaurant_raises(self, restaurant_service):
+        with pytest.raises(ValueError, match="Restaurant not found"):
+            restaurant_service.delete_menu_item(9999, 1)
+
+    def test_reorder_skips_and_keeps_deleted_items(self, restaurant_service):
+        restaurant_service.delete_menu_item(1, 2)
+
+        reordered = restaurant_service.reorder_menu(1, [3, 1])
+
+        assert [item["id"] for item in reordered] == [3, 1]
+        stored = restaurant_service.repository.get_restaurant_by_id(1)["menu"]
+        assert [item["id"] for item in stored] == [3, 1, 2]
