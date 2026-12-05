@@ -1,15 +1,18 @@
-import { useNavigate } from 'react-router-dom'
-import { createRestaurant } from '../../api'
+import { useNavigate, useOutletContext } from 'react-router-dom'
+import { createRestaurant, getUser } from '../../api'
 import { setManagedRestaurant } from '../../demoStore'
 import RestaurantForm from '../../components/RestaurantForm'
 
 export default function AddRestaurant() {
   const navigate = useNavigate()
+  const { user, onUserUpdated } = useOutletContext() ?? {}
 
   async function save(payload) {
     const created = await createRestaurant(payload)
+    // The backend links a new restaurant to the owner who created it; reload the account so the owner pages see it.
+    if (user?.role === 'restaurant') onUserUpdated(await getUser(user.id))
     setManagedRestaurant(created.id)
-    navigate('/owner')
+    navigate(user?.role === 'admin' ? '/admin/restaurants' : '/owner')
   }
 
   return (

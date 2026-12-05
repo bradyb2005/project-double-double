@@ -94,6 +94,7 @@ class User(UserBase):
     last_updated: datetime
     password_hash: str
     restaurant_id: int | None = None
+    restaurant_ids: list[int] = Field(default_factory=list)
 
 class UserResponse(UserBase):
     """Schema for returning user information in API responses.
@@ -102,6 +103,48 @@ class UserResponse(UserBase):
     created_at: datetime
     last_updated: datetime
     restaurant_id: int | None = None
+    restaurant_ids: list[int] = Field(
+        default_factory=list,
+        description="Restaurants this owner runs besides `restaurant_id`",
+    )
+
+class AdminUserUpdate(BaseModel):
+    """Schema for an admin editing any user. All fields are optional;
+    only the fields sent are changed."""
+    firstname: str | None = Field(default=None, min_length=1)
+    lastname: str | None = Field(default=None, min_length=1)
+    email: EmailStr | None = None
+    phone: str | None = Field(default=None, pattern=r"^\d{10}$")
+    address: Address | None = None
+    role: UserRole | None = None
+    is_active: bool | None = None
+
+    @field_validator("firstname", "lastname")
+    @classmethod
+    def strip_name(cls, value: str | None) -> str | None:
+        """Trims names and rejects names that are only spaces."""
+        if value is None:
+            return value
+        if not value.strip():
+            raise ValueError("Name cannot be empty")
+        return value.strip()
+
+    @field_validator("phone", mode="before")
+    @classmethod
+    def clean_phone(cls, value: str | None) -> str | None:
+        """Removes non-digit characters before the 10-digit check, so 250-555-0199 is accepted."""
+        if not isinstance(value, str):
+            return value
+        return "".join(char for char in value if char.isdigit())
+
+class RestaurantOwnerAssign(BaseModel):
+    """Schema for an admin assigning a restaurant's owner. `null` removes the owner."""
+    owner_id: int | None = Field(description="ID of a restaurant-role user, or null to remove the owner")
+
+class RestaurantOwnerResponse(BaseModel):
+    """The restaurant and the user who now owns it."""
+    restaurant_id: int
+    owner_id: int | None
 
 class LoginRequest(BaseModel):
     """Schema for login requests."""

@@ -1,1 +1,80 @@
-[]
+[
+    {
+        "customer_id": 2,
+        "customer_details": {
+            "firstname": "Customer",
+            "lastname": "Test",
+            "email": "customer.test@example.com",
+            "phone": null,
+            "address": {
+                "street": "100 Test Street",
+                "city": "Kelowna",
+                "province": "BC",
+                "postalcode": "V1Y1Y1"
+            }
+        },
+        "restaurant_id": 2,
+        "items": [
+            {
+                "item_id": 1,
+                "name": "Pepperoni Pizza (10 inch)",
+                "price": 17.0,
+                "quantity": 1
+            },
+            {
+                "item_id": 3,
+                "name": "Vegetarian (10 inch)",
+                "price": 17.0,
+                "quantity": 1
+            }
+        ],
+        "subtotal": 34.0,
+        "gst": 1.7,
+        "pst": 2.38,
+        "service_charge": 3.4,
+        "total_price": 41.48,
+        "status": "delivered",
+        "driver_id": 5,
+        "created_at": "2026-12-04T22:53:32.509030Z",
+        "id": 1
+    },
+    {
+        "customer_id": 2,
+        "customer_details": {
+            "firstname": "Customer",
+            "lastname": "Test",
+            "email": "customer.test@example.com",
+            "phone": null,
+            "address": {
+                "street": "100 Test Street",
+                "city": "Kelowna",
+                "province": "BC",
+                "postalcode": "V1Y1Y1"
+            }
+        },
+        "restaurant_id": 3,
+        "items": [
+            {
+                "item_id": 1,
+                "name": "Kelownut",
+                "price": 4.49,
+                "quantity": 1
+            },
+            {
+                "item_id": 2,
+                "name": "Glazed Donut",
+                "price": 2.49,
+                "quantity": 2
+            }
+        ],
+        "subtotal": 9.47,
+        "gst": 0.47,
+        "pst": 0.66,
+        "service_charge": 0.95,
+        "total_price": 11.55,
+        "status": "pending",
+        "driver_id": null,
+        "created_at": "2026-12-04T23:29:23.025487Z",
+        "id": 2
+    }
+]

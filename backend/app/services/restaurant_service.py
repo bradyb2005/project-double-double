@@ -163,7 +163,8 @@ class RestaurantService:
                 
                 restaurants[index] = updated_restaurant
                 self.repository.save_restaurants(restaurants)
-                return updated_restaurant
+                # Menus saved grouped by category must be flattened to match the response model.
+                return self._flatten_menu(updated_restaurant)
         #if not found by id
         raise ValueError(f"Restaurant of ID {restaurant_id} not found")
 

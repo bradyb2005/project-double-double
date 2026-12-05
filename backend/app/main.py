@@ -1,3 +1,4 @@
+from app.routes.admin import router as admin_router
 from app.routes.carts import router as carts_router
 from app.routes.deliveries import router as deliveries_router
 from app.routes.login import router as login_router
@@ -24,3 +25,4 @@ app.include_router(carts_router)
 app.include_router(orders_router)
 app.include_router(deliveries_router)
 app.include_router(reports_router)
+app.include_router(admin_router)

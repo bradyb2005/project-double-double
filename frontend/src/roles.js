@@ -25,6 +25,7 @@ export const ROLES = {
     nav: [
       { to: '/admin', label: 'Reports', end: true },
       { to: '/admin/orders', label: 'All orders' },
+      { to: '/admin/restaurants', label: 'Restaurants' },
       { to: '/admin/users', label: 'Users' },
     ],
   },

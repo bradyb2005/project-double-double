@@ -27,7 +27,7 @@ export default function OwnerReports() {
       {(user) => (user.restaurant_id ? <OwnerReportsPage restaurantId={user.restaurant_id} /> : (
         <section className="section mode-paper">
           <div className="wrap">
-            <Empty title="No restaurant linked">Your account is not linked to a restaurant yet. Ask an admin to link it.</Empty>
+            <Empty title="No restaurant yet" to="/owner/restaurants/new" action="Add your restaurant">Add your restaurant to see its reports, or ask an admin to assign an existing one to you.</Empty>
           </div>
         </section>
       ))}

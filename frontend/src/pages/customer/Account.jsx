@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import Field from '../../components/Field'
-import { clearAccessToken, getAuthenticatedUserId, getUser, updateUser } from '../../api'
+import { clearAccessToken, deactivateUser, getAuthenticatedUserId, getUser, updateUser } from '../../api'
 import { ErrorState, Loading } from '../../components/States'
 
 const EMPTY = { firstname: '', lastname: '', email: '', phone: '', street: '', city: '', province: '', postalcode: '' }
@@ -17,6 +17,9 @@ export default function Account() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
+  const [confirmingDeactivate, setConfirmingDeactivate] = useState(false)
+  const [deactivating, setDeactivating] = useState(false)
+  const [deactivateError, setDeactivateError] = useState('')
 
   useEffect(() => {
     if (!id) {
@@ -61,6 +64,19 @@ export default function Account() {
     navigate('/login')
   }
 
+  async function deactivate() {
+    setDeactivateError('')
+    setDeactivating(true)
+    try {
+      await deactivateUser(id)
+      clearAccessToken()
+      navigate('/login', { replace: true, state: { deactivated: true } })
+    } catch (requestError) {
+      setDeactivateError(requestError.message)
+      setDeactivating(false)
+    }
+  }
+
   if (!id) return null
   if (loading) return <section className="section mode-paper"><div className="wrap"><Loading>Loading your account.</Loading></div></section>
   if (error && !user) return <section className="section mode-paper"><div className="wrap"><ErrorState error={{ message: error }} /></div></section>
@@ -102,6 +118,33 @@ export default function Account() {
         {user?.role === 'admin' && <Link className="btn btn--ghost" to="/admin">Open admin reports</Link>}
         {user?.role === 'restaurant' && <Link className="btn btn--ghost" to="/owner/reports">Open restaurant reports</Link>}
         <p className="small muted">Member since {user?.created_at ? new Date(user.created_at).toLocaleDateString() : 'today'}.</p>
+        <div className="stack form-narrow note" style={{ '--stack': 'var(--s-4)' }}>
+          <span className="eyebrow">Deactivate account</span>
+          <p className="small measure">
+            Deactivating signs you out and stops this account from signing in. Your details and order history are kept,
+            and an admin can reactivate the account later.
+            {user?.role === 'restaurant' && ' Your restaurants stay listed until an admin assigns them to someone else.'}
+          </p>
+          {!confirmingDeactivate ? (
+            <div className="btn-row">
+              <button className="btn btn--ghost" type="button" onClick={() => setConfirmingDeactivate(true)}>Deactivate account</button>
+            </div>
+          ) : (
+            <>
+              <p className="small" role="alert"><b>Are you sure?</b> You will be signed out right away.</p>
+              <div className="btn-row">
+                <button className="btn" type="button" disabled={deactivating} onClick={deactivate}>
+                  {deactivating ? 'Deactivating' : 'Yes, deactivate my account'}
+                </button>
+                <button className="btn btn--ghost" type="button" disabled={deactivating}
+                  onClick={() => { setConfirmingDeactivate(false); setDeactivateError('') }}>
+                  Keep my account
+                </button>
+              </div>
+            </>
+          )}
+          {deactivateError && <p className="small" role="alert">{deactivateError}</p>}
+        </div>
       </div>
     </section>
   )

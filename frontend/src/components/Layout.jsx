@@ -108,7 +108,7 @@ export default function Layout() {
       navigate(pathname === '/customer/account' ? '/owner/account' : '/owner', { replace: true })
     }
     // Admins only see admin pages: send customer and owner URLs to the admin equivalent.
-    if (isAdmin && (pathname.startsWith('/customer') || pathname.startsWith('/owner'))) {
+    if (isAdmin && (pathname.startsWith('/customer') || pathname === '/owner/account')) {
       navigate(pathname.endsWith('/account') ? '/admin/account' : '/admin', { replace: true })
     }
         // Drivers only see driver pages.

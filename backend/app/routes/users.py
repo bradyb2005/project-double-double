@@ -1,7 +1,7 @@
 from app.core.dependencies import require_role, require_same_user
 from app.schemas.error import ErrorResponse
 from app.schemas.user import UserCreate, UserResponse, UserUpdate
-from app.services.user_service import UserService
+from app.services.user_service import UserNotFoundError, UserService
 from fastapi import APIRouter, Depends, HTTPException, Path, status
 
 router = APIRouter()
@@ -82,10 +82,17 @@ def update_user(
     "/users/{user_id}/deactivate",
     tags=["Users"],
     summary="Deactivate a user",
-    description="Deactivates a user. Deactivated users cannot log in.",
+    description=(
+        "Deactivates your own account. Deactivated users cannot log in; only an admin can reactivate them. "
+        "The last active admin cannot deactivate their account."
+    ),
     status_code=status.HTTP_200_OK,
     response_model=UserResponse,
     responses={
+        status.HTTP_400_BAD_REQUEST: {
+            "model": ErrorResponse,
+            "description": "The only active admin cannot be deactivated",
+        },
         status.HTTP_404_NOT_FOUND: {
             "model": ErrorResponse,
             "description": "User not found",
@@ -101,8 +108,10 @@ def deactivate_user(
 ):
     try:
         return user_service.deactivate_user(user_id)
-    except ValueError as e:
+    except UserNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 @router.get(
     "/users/{user_id}",
