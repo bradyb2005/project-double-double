@@ -21,15 +21,15 @@ def user():
     return {
         "id": 1,
         "role": "customer",
-        "firstname": "Brady",
-        "lastname": "Bracken",
+        "firstname": "Customer",
+        "lastname": "Test",
         "email": "brady@example.com",
-        "phone": "2508638425",
+        "phone": None,
         "address": {
-            "street": "613 Clifton Court",
+            "street": "100 Test Street",
             "city": "Kelowna",
             "province": "BC",
-            "postalcode": "V1V0B7",
+            "postalcode": "V1Y1Y1",
         },
         "is_active": True,
         "cart": {
@@ -172,8 +172,8 @@ class TestCheckout:
     def test_checkout_includes_customer_details(self, service):
         order = service.checkout(1)
 
-        assert order["customer_details"]["firstname"] == "Brady"
-        assert order["customer_details"]["lastname"] == "Bracken"
+        assert order["customer_details"]["firstname"] == "Customer"
+        assert order["customer_details"]["lastname"] == "Test"
         assert order["customer_details"]["email"] == "brady@example.com"
         assert order["customer_details"]["address"]["city"] == "Kelowna"
 

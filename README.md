@@ -7,6 +7,20 @@ Version: M3 - Release
 
 * `3.12+`
 
+### Run with Docker (M3 release)
+
+No Python or Node needed, only Docker with Compose v2. Download `double-double-m3.zip` from the `m3-release` GitHub release, unzip it, and from inside the `double-double-m3` folder run:
+
+```bash
+docker load -i backend-m3.tar
+docker load -i frontend-m3.tar
+docker compose up
+```
+
+Open http://localhost:8080 (API docs at http://localhost:8000/docs). Demo accounts, all with password `SecurePassword123!`: `customer.test@example.com`, `restaurant.test@example.com`, `driver.test@example.com`, `admin.test@example.com`. `docker compose down -v` resets the demo data.
+
+Full deployment notes, configuration and demonstration scenarios are in [docs/milestone3/README.md](docs/milestone3/README.md).
+
 ### Quick start (one command)
 > **Windows:** `start.sh` is a Bash script, so run it from **Git Bash** (installed with Git for Windows) or WSL, not PowerShell or Command Prompt. To open Git Bash, in VS Code open the terminal dropdown and pick "Git Bash". If you would rather use PowerShell, follow the manual setup steps below instead.
 

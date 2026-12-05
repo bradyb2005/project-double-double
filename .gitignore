@@ -9,3 +9,7 @@ __pycache__/
 .env
 pyproject.toml
 .vscode/
+
+# Release image tars (uploaded to the GitHub release, never committed)
+release/
+*.tar

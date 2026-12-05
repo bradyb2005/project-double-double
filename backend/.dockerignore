@@ -4,4 +4,4 @@ __pycache__
 *.pyc
 .pytest_cache
 tests
-data
+data/*.tmp
