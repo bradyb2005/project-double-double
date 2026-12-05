@@ -1,5 +1,9 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getMenu, getRestaurantOrders, formatOrderTime, formatPrice, orderStatusLabel } from '../../api'
+import {
+  RESTAURANT_NEXT_STATUS, getMenu, getRestaurantOrders, formatOrderTime, formatPrice, orderStatusLabel,
+  updateRestaurantOrderStatus,
+} from '../../api'
 import { restaurantPhoto } from '../../foodImages'
 import { setManagedRestaurant } from '../../demoStore'
 import { useFetch } from '../../useFetch'
@@ -12,6 +16,61 @@ const GROUPS = [
   ['Out for delivery', ['delivery_pending', 'delivering']],
   ['Finished', ['delivered', 'cancelled']],
 ]
+
+const ACTION_LABEL = {
+  in_progress: 'Mark preparing',
+  delivery_pending: 'Mark ready for delivery',
+}
+
+function OrderActions({ restaurantId, order, onUpdated }) {
+  const [busy, setBusy] = useState('')
+  const [error, setError] = useState('')
+  const [confirmCancel, setConfirmCancel] = useState(false)
+  const next = RESTAURANT_NEXT_STATUS[order.status] ?? []
+  if (!next.length) return null
+
+  async function move(status) {
+    setBusy(status)
+    setError('')
+    try {
+      await updateRestaurantOrderStatus(restaurantId, order.id, status)
+      onUpdated()
+    } catch (e) {
+      setError(e.message)
+      setBusy('')
+    }
+  }
+
+  return (
+    <div className="stack" style={{ '--stack': 'var(--s-2)' }}>
+      {confirmCancel ? (
+        <>
+          <p className="small" role="alert">Cancel order #{order.id}? This can't be undone.</p>
+          <div className="btn-row btn-row--tight">
+            <button className="btn btn--sm" type="button" disabled={Boolean(busy)} onClick={() => move('cancelled')}>
+              {busy === 'cancelled' ? 'Cancelling' : 'Yes, cancel it'}
+            </button>
+            <button className="btn btn--sm btn--ghost" type="button" disabled={Boolean(busy)} onClick={() => setConfirmCancel(false)}>
+              Keep it
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className="btn-row btn-row--tight">
+          {next.filter((s) => s !== 'cancelled').map((s) => (
+            <button key={s} className="btn btn--sm" type="button" disabled={Boolean(busy)} onClick={() => move(s)}>
+              {busy === s ? 'Saving' : ACTION_LABEL[s]}
+            </button>
+          ))}
+          <button className="btn btn--sm btn--ghost" type="button" disabled={Boolean(busy)} onClick={() => setConfirmCancel(true)}>
+            Cancel order
+          </button>
+        </div>
+      )}
+      {error && <p className="small" role="alert">{error}</p>}
+    </div>
+  )
+}
 
 function Queue({ restaurant, canSwitch }) {
   const menu = useFetch(() => getMenu(restaurant.id), [restaurant.id])
@@ -90,6 +149,7 @@ function Queue({ restaurant, canSwitch }) {
                           <div className="work__meta">
                             <p className="work__price num">{formatPrice(o.total_price)}</p>
                             <p className="micro">//{orderStatusLabel(o.status)}</p>
+                            <OrderActions restaurantId={restaurant.id} order={o} onUpdated={ordersFetch.reload} />
                           </div>
                         </div>
                       </li>
