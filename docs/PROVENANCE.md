@@ -1195,4 +1195,4 @@
 - **Purpose:** Issue #118 requires the app to run with docker compose up, with the frontend served by nginx and /api requests forwarded to the backend container.
 - **Influence:** Generated the frontend Dockerfile and nginx config. The Dockerfile builds the React app with Node, then serves the built files with nginx. The nginx config forwards /api/ requests to the backend service with the /api prefix removed, the same way the Vite dev server does, and serves index.html for app routes so refreshing a page such as /owner/menu works.
 - **Validation:** Ran docker compose up --build in a separate copy of the repo. Checked that the home page and /owner/menu load on refresh, API requests go through /api, signing in works, and the owner menu loads in the browser with no console errors.
-- **PR:** #118
+- **PR:** #119
