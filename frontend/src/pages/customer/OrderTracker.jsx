@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
-  ORDER_STEPS, formatOrderTime, formatPrice, getAuthenticatedUserId, getOrder, getRestaurant, orderStatusLabel,
+  ORDER_STEPS, cancelOrder, formatOrderTime, formatPrice, getAuthenticatedUserId, getOrder, getRestaurant,
+  orderStatusLabel,
 } from '../../api'
 import { useFetch } from '../../useFetch'
 import { Empty, ErrorState, Loading } from '../../components/States'
@@ -22,6 +24,51 @@ function stepState(order, step) {
   if (i < at) return ['done', '']
   if (i === at) return ['now', 'Now']
   return ['todo', 'Waiting']
+}
+
+function CancelOrder({ userId, order, onCancelled }) {
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function cancel() {
+    setBusy(true)
+    setError('')
+    try {
+      await cancelOrder(userId, order.id)
+      onCancelled()
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="stack" style={{ '--stack': 'var(--s-3)' }}>
+      <span className="eyebrow">Changed your mind?</span>
+      {confirming ? (
+        <>
+          <p role="alert">Cancel this order? This can't be undone.</p>
+          <div className="btn-row">
+            <button className="btn" type="button" disabled={busy} onClick={cancel}>
+              {busy ? 'Cancelling' : 'Yes, cancel it'}
+            </button>
+            <button className="btn btn--ghost" type="button" disabled={busy} onClick={() => setConfirming(false)}>
+              Keep my order
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="small muted">You can cancel until the restaurant starts preparing it.</p>
+          <div className="btn-row">
+            <button className="btn btn--ghost" type="button" onClick={() => setConfirming(true)}>Cancel order</button>
+          </div>
+        </>
+      )}
+      {error && <p className="small" role="alert">{error}</p>}
+    </div>
+  )
 }
 
 function Shell({ children }) {
@@ -100,6 +147,7 @@ export default function OrderTracker() {
                 {address && <p className="small muted">{address.street}, {address.city}, {address.province} {address.postalcode}</p>}
                 <p className="small muted num">{details.phone || 'No phone number on file'}</p>
               </div>
+              {order.status === 'pending' && <CancelOrder userId={userId} order={order} onCancelled={reload} />}
             </div>
           </div>
           <div className="btn-row">

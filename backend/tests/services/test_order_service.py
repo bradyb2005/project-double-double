@@ -1,15 +1,19 @@
+import json
 from datetime import UTC, datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
 from pydantic import ValidationError
+from app.repositories.order_repository import OrderRepository
 from app.services.order_service import (
+    OrderNotFoundError,
     OrderPricer,
     OrderService,
     RestaurantAvailability,
 )
 from app.schemas.order import OrderStatus
+from tests.routes.test_order_routes import make_order
 
 
 @pytest.fixture
@@ -591,3 +595,78 @@ class TestOrderStatus:
             service.update_order_status(1, OrderStatus.CANCELLED)
 
         service.order_repository.update_order.assert_not_called()
+
+
+@pytest.fixture
+def status_orders(tmp_path):
+    statuses = ["pending", "in_progress", "delivery_pending", "delivering", "delivered", "cancelled"]
+    data = [make_order(i, 1, f"2026-11-0{i}T12:00:00+00:00", s) for i, s in enumerate(statuses, start=1)]
+    data.append({**make_order(7, 1, "2026-11-07T12:00:00+00:00"), "restaurant_id": 2})
+    data.append(make_order(8, 2, "2026-11-08T12:00:00+00:00"))
+    path = tmp_path / "orders.json"
+    path.write_text(json.dumps(data))
+    return OrderRepository(file_path=str(path))
+
+
+@pytest.fixture
+def status_service(status_orders):
+    return OrderService(order_repository=status_orders, user_repository=MagicMock(), restaurant_repository=MagicMock())
+
+
+class TestRestaurantUpdateOrderStatus:
+    @pytest.mark.parametrize("order_id, new_status", [
+        (1, OrderStatus.IN_PROGRESS), (1, OrderStatus.CANCELLED),
+        (2, OrderStatus.DELIVERY_PENDING), (2, OrderStatus.CANCELLED),
+        (3, OrderStatus.CANCELLED),
+    ])
+    def test_restaurant_moves_its_order(self, status_service, status_orders, order_id, new_status):
+        order = status_service.restaurant_update_order_status(1, order_id, new_status)
+
+        assert order["status"] == new_status.value
+        assert status_orders.get_order_by_id(order_id)["status"] == new_status.value
+
+    @pytest.mark.parametrize("order_id, new_status", [
+        (3, OrderStatus.DELIVERING), (4, OrderStatus.DELIVERED), (1, OrderStatus.PENDING),
+    ])
+    def test_restaurant_cannot_pick_up_or_deliver(self, status_service, order_id, new_status):
+        with pytest.raises(ValueError, match="Restaurants can only"):
+            status_service.restaurant_update_order_status(1, order_id, new_status)
+
+    @pytest.mark.parametrize("order_id, new_status", [
+        (1, OrderStatus.DELIVERY_PENDING), (4, OrderStatus.CANCELLED),
+        (5, OrderStatus.CANCELLED), (6, OrderStatus.IN_PROGRESS),
+    ])
+    def test_restaurant_follows_the_lifecycle(self, status_service, status_orders, order_id, new_status):
+        before = status_orders.get_order_by_id(order_id)["status"]
+
+        with pytest.raises(ValueError, match="Invalid status transition"):
+            status_service.restaurant_update_order_status(1, order_id, new_status)
+        assert status_orders.get_order_by_id(order_id)["status"] == before
+
+    @pytest.mark.parametrize("order_id", [7, 999])
+    def test_order_from_another_restaurant_is_not_found(self, status_service, status_orders, order_id):
+        with pytest.raises(OrderNotFoundError):
+            status_service.restaurant_update_order_status(1, order_id, OrderStatus.IN_PROGRESS)
+        assert status_orders.get_order_by_id(7)["status"] == "pending"
+
+
+class TestCustomerCancelOrder:
+    def test_customer_cancels_pending_order(self, status_service, status_orders):
+        order = status_service.customer_cancel_order(1, 1)
+
+        assert order["status"] == "cancelled"
+        assert status_orders.get_order_by_id(1)["status"] == "cancelled"
+
+    @pytest.mark.parametrize("order_id", [2, 3, 4, 5, 6])
+    def test_customer_cannot_cancel_after_pending(self, status_service, status_orders, order_id):
+        before = status_orders.get_order_by_id(order_id)["status"]
+
+        with pytest.raises(ValueError, match="only be cancelled before"):
+            status_service.customer_cancel_order(1, order_id)
+        assert status_orders.get_order_by_id(order_id)["status"] == before
+
+    @pytest.mark.parametrize("order_id", [8, 999])
+    def test_other_customers_order_is_not_found(self, status_service, status_orders, order_id):
+        with pytest.raises(OrderNotFoundError):
+            status_service.customer_cancel_order(1, order_id)
+        assert status_orders.get_order_by_id(8)["status"] == "pending"

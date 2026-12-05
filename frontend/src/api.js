@@ -109,6 +109,15 @@ export const ADMIN_NEXT_STATUS = {
 }
 export const adminUpdateOrderStatus = (orderId, status) =>
   request(`/admin/orders/${orderId}/status`, { method: 'PUT', body: JSON.stringify({ status }) })
+export const RESTAURANT_NEXT_STATUS = {
+  pending: ['in_progress', 'cancelled'],
+  in_progress: ['delivery_pending', 'cancelled'],
+  delivery_pending: ['cancelled'],
+}
+export const updateRestaurantOrderStatus = (restaurantId, orderId, status) =>
+  request(`/restaurants/${restaurantId}/orders/${orderId}/status`, { method: 'PUT', body: JSON.stringify({ status }) })
+export const cancelOrder = (userId, orderId) =>
+  request(`/users/${userId}/orders/${orderId}/cancel`, { method: 'PUT' })
 export const orderStatusLabel = (status) => ORDER_STATUS[status] ?? status
 export const isOrderActive = (order) => !['delivered', 'cancelled'].includes(order.status)
 export const formatOrderTime = (iso) =>
