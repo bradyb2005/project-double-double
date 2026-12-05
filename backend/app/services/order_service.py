@@ -359,6 +359,22 @@ class OrderService:
             raise ValueError("Only a driver can pick up an order for delivery.")
         return self.update_order_status(order_id, new_status)
 
+    def restaurant_update_order_status(self, restaurant_id: int, order_id: int, new_status: OrderStatus):
+        order = self.order_repository.get_order_by_id(order_id)
+        if order is None or order.get("restaurant_id") != restaurant_id:
+            raise OrderNotFoundError("Order not found.")
+        if new_status not in (OrderStatus.IN_PROGRESS, OrderStatus.DELIVERY_PENDING, OrderStatus.CANCELLED):
+            raise ValueError("Restaurants can only mark orders as preparing or ready for delivery, or cancel them.")
+        return self.update_order_status(order_id, new_status)
+
+    def customer_cancel_order(self, user_id: int, order_id: int):
+        order = self.order_repository.get_order_by_id(order_id)
+        if order is None or order.get("customer_id") != user_id:
+            raise OrderNotFoundError("Order not found.")
+        if order.get("status") != OrderStatus.PENDING.value:
+            raise ValueError("Orders can only be cancelled before the restaurant starts preparing them.")
+        return self.update_order_status(order_id, OrderStatus.CANCELLED)
+
     def update_order_status(self, order_id: int, new_status: OrderStatus):
         order = self.order_repository.get_order_by_id(order_id)
 

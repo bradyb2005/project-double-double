@@ -1,7 +1,7 @@
-from app.core.dependencies import current_user_dependency
+from app.core.dependencies import current_user_dependency, require_restaurant_owner
 from app.schemas.error import ErrorResponse
-from app.schemas.order import Order
-from app.services.order_service import OrderService
+from app.schemas.order import Order, OrderStatusUpdate
+from app.services.order_service import OrderNotFoundError, OrderService
 from fastapi import APIRouter, Depends, HTTPException, Path, status
 
 router = APIRouter()
@@ -12,6 +12,7 @@ def get_order_service() -> OrderService:
     return OrderService()
 
 order_service_dependency = Depends(get_order_service)
+restaurant_owner_dependency = Depends(require_restaurant_owner)
 
 
 def _restaurant_ids_for_user(current_user):
@@ -194,6 +195,62 @@ def list_restaurant_orders(
     )
 
 
+@router.put(
+    "/restaurants/{restaurant_id}/orders/{order_id}/status",
+    tags=["Orders"],
+    summary="Update an order's status (restaurant)",
+    description=(
+        "Lets a restaurant move one of its own orders to in_progress (preparing) or delivery_pending "
+        "(ready for delivery), or cancel it before a driver picks it up. Picking up and delivering stay with drivers."
+    ),
+    status_code=status.HTTP_200_OK,
+    response_model=Order,
+    responses={
+        status.HTTP_400_BAD_REQUEST: {"model": ErrorResponse, "description": "Status change not allowed"},
+        status.HTTP_401_UNAUTHORIZED: {"description": "Authentication required"},
+        status.HTTP_403_FORBIDDEN: {"description": "Restaurant ownership required"},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse, "description": "Order not found for this restaurant"},
+    },
+)
+def restaurant_update_order_status(
+    update: OrderStatusUpdate,
+    restaurant_id: int = Path(description="ID of the restaurant"),
+    order_id: int = Path(description="ID of the order"),
+    current_user=restaurant_owner_dependency,
+    order_service: OrderService = order_service_dependency,
+):
+    try:
+        return order_service.restaurant_update_order_status(restaurant_id, order_id, update.status)
+    except OrderNotFoundError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
-
+@router.put(
+    "/users/{user_id}/orders/{order_id}/cancel",
+    tags=["Orders"],
+    summary="Cancel one of the user's orders",
+    description="Cancels an order the user placed. Only pending orders can be cancelled, before the restaurant starts preparing them.",
+    status_code=status.HTTP_200_OK,
+    response_model=Order,
+    responses={
+        status.HTTP_400_BAD_REQUEST: {"model": ErrorResponse, "description": "Order is no longer pending"},
+        status.HTTP_401_UNAUTHORIZED: {"description": "Authentication required"},
+        status.HTTP_403_FORBIDDEN: {"description": "Own orders access required"},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse, "description": "Order not found for this user"},
+    },
+)
+def cancel_order(
+    user_id: int = UserId,
+    order_id: int = Path(description="ID of the order"),
+    current_user=current_user_dependency,
+    order_service: OrderService = order_service_dependency,
+):
+    _authorize_customer_order_access(user_id, current_user)
+    try:
+        return order_service.customer_cancel_order(user_id, order_id)
+    except OrderNotFoundError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
